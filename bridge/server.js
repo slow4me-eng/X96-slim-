@@ -193,9 +193,10 @@ async function getDiagnostics() {
     rootCommand('df -k /data'),
     rootCommand('cat /proc/uptime'),
     rootCommand('cat /proc/cpuinfo'),
-    rootCommand('for f in /sys/class/thermal/thermal_zone*/temp; do if [ -r "$f" ]; then printf "%s=" "$f"; cat "$f"; fi; done')
+    rootCommand('for f in /sys/class/thermal/thermal_zone*/temp; do if [ -r "$f" ]; then printf "%s=" "$f"; cat "$f"; fi; done'),
+    rootCommand('dumpsys cpuinfo | head -n 20', 10000)
   ]);
-  const [mem, disk, uptime, cpu, thermal] = commands;
+  const [mem, disk, uptime, cpu, thermal, cpuProcesses] = commands;
   const totalKb = numberFrom(mem.output, /^MemTotal:\s+(\d+)/m);
   const freeKb = numberFrom(mem.output, /^MemFree:\s+(\d+)/m);
   const availableKb = numberFrom(mem.output, /^MemAvailable:\s+(\d+)/m);
@@ -224,6 +225,7 @@ async function getDiagnostics() {
     },
     uptimeSeconds,
     cpuHardware,
+    cpuProcesses: cpuProcesses.output,
     temperatures,
     commandStatus: commands.map(result => result.ok),
     errors: commands.filter(result => !result.ok).map(result => result.error)
