@@ -1,0 +1,5 @@
+#!/data/data/com.termux/files/usr/bin/sh
+set -eu
+cd "$HOME/x96-slim"
+printf '\n[%s] Starting X96 Slim local bridge\n' "$(date)" >> "$HOME/.x96-slim-bridge.log"
+exec node bridge/server.js >> "$HOME/.x96-slim-bridge.log" 2>&1
