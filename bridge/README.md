@@ -9,13 +9,17 @@ The bridge serves the dashboard and API from the same local origin. It is an exp
 - Node.js installed inside Termux
 - Repository files copied to ~/x96-slim
 
-## Start
+## Install and start
 
-In Termux run these commands in order:
-1. pkg update
-2. pkg install nodejs
-3. cd ~/x96-slim
-4. node bridge/server.js
+Install Termux from one official source only: GitHub Releases (https://github.com/termux/termux-app/releases/latest) or F-Droid (https://f-droid.org/packages/com.termux/). Do not mix APKs or plugins from different sources because their signing keys differ. Termux v0.118.0 or newer is recommended by its maintainers.
+
+In Termux run this one-line setup command:
+
+pkg update -y && pkg install -y nodejs git && git clone https://github.com/slow4me-eng/X96-slim-.git ~/x96-slim
+
+Then start the bridge:
+
+cd ~/x96-slim && node bridge/server.js
 
 Approve the Magisk root prompt if one appears. On first start, the bridge generates a 256-bit pairing token and saves it to ~/.x96-slim-token in the Termux home directory, outside the web-served project. The terminal prints the token once when generated. Keep it private.
 
