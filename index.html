@@ -66,7 +66,7 @@
     <div class="field"><label class="metriclabel" for="pairToken">Pairing token printed by Termux on the P30</label><input id="pairToken" type="password" placeholder="Paste the private 64-character token" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="small-actions"><button class="btn" id="pairButton" onclick="connectBridge()">Pair & load device</button><button class="btn secondary" onclick="disconnectBridge()">Forget token</button></div>
     <div id="pairResult" class="notice">No token is stored. The token is kept in this tab's session only.</div>
-    <div class="notice">Keep port 8765 on your private Wi-Fi. Do not configure router port forwarding or share the pairing token. This bridge currently has no write, flash, reset, or arbitrary-shell endpoint.</div>
+    <div class="notice">Keep port 8765 on your private Wi-Fi. Do not configure router port forwarding or share the pairing token. Only fixed allowlisted app launches and remote key events are enabled. No arbitrary shell, settings modification, firmware flash, partition write, app install/uninstall, data clearing or reset endpoint exists.</div>
   </div>
 </section>
 <section class="section" id="remote">
