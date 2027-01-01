@@ -335,7 +335,7 @@ async function loadApps() {
     const result = await api('/api/apps');
     const apps = result.apps || {};
     installedApps = apps.packages || [];
-    $('appCount').textContent = installedApps.length + ' packages';
+    $('appCount').textContent = installedApps.length + ' packages · ' + (apps.disabledCount || 0) + ' disabled';
     const checks = $('coreAppChecks');
     checks.replaceChildren();
     (apps.tracked || []).forEach(item => {
@@ -345,9 +345,11 @@ async function loadApps() {
       row.style.alignItems = 'center';
       row.style.justifyContent = 'space-between';
       row.style.gap = '10px';
-      row.style.borderColor = item.installed ? '#315c4b' : '#65502e';
+      row.style.borderColor = item.installed ? (item.disabled ? '#65502e' : '#315c4b') : '#65502e';
       const label = document.createElement('span');
-      const status = item.legacy && item.installed ? 'FOUND · VERIFY SOURCE' : (item.installed ? 'INSTALLED' : 'NOT DETECTED');
+      const status = item.legacy && item.installed
+        ? 'FOUND · VERIFY SOURCE'
+        : (item.installed ? (item.disabled ? 'INSTALLED · DISABLED' : 'INSTALLED · ENABLED') : 'NOT DETECTED');
       label.textContent = item.label + ' · ' + status;
       row.appendChild(label);
       if (item.launchable) {
@@ -479,6 +481,15 @@ async function loadPlaybackChecks() {
       '',
       'GOOGLE PLAY SERVICES',
       p.googlePlayServicesVersion || 'Version not reported / package not found',
+      '',
+      'PROJECTIVY LAUNCHER',
+      p.projectivyVersion || 'Version not reported / package not found',
+      '',
+      'KODI',
+      p.kodiVersion || 'Version not reported / package not found',
+      '',
+      'CHROME',
+      p.chromeVersion || 'Version not reported / package not found',
       '',
       'DEFAULT HOME ACTIVITY',
       p.defaultHomeActivity || 'No HOME activity reported',
