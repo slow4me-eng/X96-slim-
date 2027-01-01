@@ -20,7 +20,7 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 
 - Live Android build, board platform, ABI and hardware properties
 - Memory, /data storage, uptime and readable thermal sensors
-- List of third-party installed package names
+- Full installed package inventory plus presence checks for YouTube TV, Projectivy, Kodi and Chrome
 - Filtering package names in the dashboard
 
 The local bridge uses fixed, allowlisted read-only commands through Magisk su. There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
