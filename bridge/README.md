@@ -41,6 +41,7 @@ The boot script runs the Node bridge and appends its output to ~/.x96-slim-bridg
 - GET /api/diagnostics - memory, /data storage, uptime, CPU identification and readable thermal sensors
 - GET /api/apps - installed package names plus presence checks for YouTube TV, Projectivy Launcher, Kodi and Chrome
 - GET /api/playback - YouTube and Play Services version strings, default HOME activity and codec XML names
+- GET /api/playback-log - at most 100 filtered recent media/codec log lines, with URLs and YouTube video IDs redacted
 - GET /api/firmware-preflight - read-only build/device properties, device-tree model and named block partitions
 - POST /api/launch/youtube, /projectivy, /kodi or /chrome - launches only a fixed package from the allowlist; request body is rejected
 
