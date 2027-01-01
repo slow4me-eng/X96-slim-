@@ -231,7 +231,7 @@ async function getPlaybackChecks() {
 
 async function getPlaybackLog() {
   const result = await rootCommand(
-    "logcat -d -t 800 -v time | grep -Ei 'MediaCodec|CCodec|OMX|ExoPlayer|YouTube|ytplayer|Widevine|Drm|Codec2|ACodec|Cronet|OkHttp|UnknownHost|SSL|HttpDataSource|ConnectException|SocketTimeout|org\.smarttube|com\.teamsmart' | tail -n 100",
+    "logcat -d -t 800 -v time | grep -Ei 'MediaCodec|CCodec|OMX|ExoPlayer|YouTube|ytplayer|Widevine|Drm|Codec2|ACodec|Cronet|OkHttp|UnknownHost|SSL|HttpDataSource|ConnectException|SocketTimeout|org[.]smarttube|com[.]teamsmart' | tail -n 100",
     15000
   );
   const safeOutput = result.output
