@@ -74,7 +74,12 @@ async function getProperties() {
     'ro.build.display.id',
     'ro.board.platform',
     'ro.product.cpu.abi',
-    'ro.hardware'
+    'ro.hardware',
+    'ro.product.device',
+    'ro.product.board',
+    'ro.build.fingerprint',
+    'ro.boot.hardware',
+    'ro.bootloader'
   ];
   const entries = await Promise.all(keys.map(async key => [key, await rootCommand('getprop ' + key)]));
   const device = {};
@@ -146,6 +151,39 @@ async function getApps() {
   return { ok: result.ok, count: packages.length, packages, tracked, error: result.error };
 }
 
+async function getPlaybackChecks() {
+  const commands = await Promise.all([
+    rootCommand('dumpsys package com.google.android.youtube.tv | grep -m1 "versionName=" || true', 10000),
+    rootCommand('dumpsys package com.google.android.gms | grep -m1 "versionName=" || true', 10000),
+    rootCommand('cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>&1', 10000),
+    rootCommand('for f in /vendor/etc/media_codecs.xml /vendor/etc/media_codecs_c2.xml /system/etc/media_codecs.xml /system/vendor/etc/media_codecs.xml /odm/etc/media_codecs.xml; do if [ -r "$f" ]; then echo "FILE=$f"; grep -Eo \'name="[^"]+"\' "$f" | head -n 100; fi; done', 12000)
+  ]);
+  return {
+    youtubeTvVersion: commands[0].output,
+    googlePlayServicesVersion: commands[1].output,
+    defaultHomeActivity: commands[2].output,
+    codecInventory: commands[3].output,
+    commandStatus: commands.map(result => result.ok),
+    errors: commands.filter(result => !result.ok).map(result => result.error)
+  };
+}
+
+async function getFirmwarePreflight() {
+  const properties = await getProperties();
+  const [deviceTreeModel, partitionMap] = await Promise.all([
+    rootCommand('cat /proc/device-tree/model 2>/dev/null || true'),
+    rootCommand('ls -l /dev/block/by-name 2>&1 || true')
+  ]);
+  return {
+    device: properties.device,
+    rootCommandOk: properties.rootCommandOk,
+    deviceTreeModel: deviceTreeModel.output,
+    partitionMap: partitionMap.output,
+    errors: properties.errors.concat([deviceTreeModel, partitionMap].filter(x => !x.ok).map(x => x.error))
+  };
+}
+
+
 const server = http.createServer(async (req, res) => {
   let url;
   try { url = new URL(req.url, 'http://127.0.0.1'); }
@@ -162,7 +200,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/health') {
     return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 2 });
   }
-  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps'];
+  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/firmware-preflight'];
   if (allowed.includes(url.pathname) && req.method !== 'GET') {
     res.writeHead(405, Object.assign(securityHeaders(), { Allow: 'GET' }));
     return res.end(JSON.stringify({ error: 'Method not allowed' }));
@@ -183,6 +221,12 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/apps') {
       return sendJson(res, 200, { ok: true, apps: await getApps() });
+    }
+    if (url.pathname === '/api/playback') {
+      return sendJson(res, 200, { ok: true, playback: await getPlaybackChecks() });
+    }
+    if (url.pathname === '/api/firmware-preflight') {
+      return sendJson(res, 200, { ok: true, preflight: await getFirmwarePreflight() });
     }
   } catch (error) {
     return sendJson(res, 500, { error: String(error.message || error) });
