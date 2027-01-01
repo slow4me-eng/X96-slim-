@@ -426,7 +426,15 @@ async function loadNetworkDiagnostics() {
       'PRIVATE DNS MODE',
       n.privateDnsMode || 'not reported',
       'PRIVATE DNS HOSTNAME',
-      n.privateDnsSpecifier || 'not set / not reported'
+      n.privateDnsSpecifier || 'not set / not reported',
+      '',
+      'YOUTUBE API DNS / ICMP HINT',
+      n.youtubeApiProbe || 'Probe unavailable',
+      '',
+      'GOOGLE VIDEO CDN DNS / ICMP HINT',
+      n.videoCdnProbe || 'Probe unavailable',
+      '',
+      'Note: ICMP may be blocked even when HTTPS streaming works. These probes are clues, not a definitive service test.'
     ].join('\n');
     log('[network] Read network route, DNS and Private DNS state.');
   } catch (error) {
