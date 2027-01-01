@@ -119,6 +119,7 @@
 const $ = id => document.getElementById(id);
 let sessionToken = '';
 let installedApps = [];
+let lastPlaybackLog = null;
 function log(message) {
   const box = $('log');
   box.textContent += '\n' + new Date().toLocaleTimeString() + ' ' + message;
@@ -346,6 +347,7 @@ async function capturePlaybackLog() {
   try {
     const result = await api('/api/playback-log');
     const capture = result.playbackLog || {};
+    lastPlaybackLog = Object.assign({capturedAt:new Date().toISOString()}, capture);
     $('playbackLogOutput').textContent = capture.output || 'No matching playback/codec messages found in the recent log buffer.';
     log('[playback] Captured ' + (capture.lines || 0) + ' filtered log lines.');
   } catch (error) {
@@ -440,16 +442,22 @@ async function loadFirmwarePreflight() {
 async function exportBaseline() {
   if (!sessionToken) return;
   try {
-    const [overview, diagnostics, apps] = await Promise.all([
-      api('/api/overview'), api('/api/diagnostics'), api('/api/apps')
-    ]);
+    // Keep requests sequential so the Android box is not flooded with parallel su processes.
+    const overview = await api('/api/overview');
+    const diagnostics = await api('/api/diagnostics');
+    const apps = await api('/api/apps');
+    const playback = await api('/api/playback');
+    const firmwarePreflight = await api('/api/firmware-preflight');
     const snapshot = {
       capturedAt: new Date().toISOString(),
       project: 'X96 Slim / Overdrive',
       readOnly: true,
       overview,
       diagnostics,
-      apps
+      apps,
+      playback,
+      firmwarePreflight,
+      playbackLog: lastPlaybackLog
     };
     const blob = new Blob([JSON.stringify(snapshot, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
