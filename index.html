@@ -155,6 +155,17 @@
       <div class="lab-output" id="experimentOutput">Pair the X96 to inspect the current animation settings and rollback state.</div>
     </div>
 
+
+    <div class="lab-card">
+      <div class="lab-status"><span class="eyebrow">Experiment 04 / launcher</span><span class="tag" id="homeExperimentTag">Checking</span></div>
+      <h4>Try Projectivy as the Home launcher</h4>
+      <p>Temporarily sets the installed Projectivy launcher as Android Home. The current Home activity is saved first, the new default is verified, and the original launcher can be restored from this panel.</p>
+      <div class="lab-actions">
+        <button class="btn" id="projectivyApplyButton" onclick="applyProjectivyHome()" disabled>Try Projectivy Home</button>
+        <button class="btn secondary" id="homeRestoreButton" onclick="restoreOriginalHome()" disabled>Restore previous Home</button>
+      </div>
+      <div class="lab-output" id="homeExperimentOutput">Pair the X96 to check Projectivy installation and the current Home activity.</div>
+    </div>
     <div class="lab-card">
       <div class="lab-status"><span class="eyebrow">Experiment 03 / benchmark</span><span class="tag">Read-only · 1 second</span></div>
       <h4>CPU and load sample</h4>
@@ -240,6 +251,8 @@ function setConnection(connected, message, kind) {
   $('animationRestoreButton').disabled = !connected;
   $('labExportButton').disabled = !connected;
   $('performanceSampleButton').disabled = !connected;
+  $('projectivyApplyButton').disabled = !connected;
+  $('homeRestoreButton').disabled = !connected;
   document.querySelectorAll('.remote-key, .remote-arrow, .remote-ok').forEach(button => { button.disabled = !connected; });
   $('remoteStatus').textContent = connected ? 'Connected to the X96 local remote.' : 'Pair the X96 to enable the remote.';
   $('pairResult').textContent = message;
@@ -322,6 +335,8 @@ function disconnectBridge() {
   $('autoRefreshToggle').checked = false;
   $('autoRefreshState').textContent = 'Off · this phone tab only';
   $('experimentOutput').textContent = 'Pair the X96 to inspect experiment status.';
+  $('homeExperimentOutput').textContent = 'Pair the X96 to inspect the current Home activity.';
+  $('homeExperimentTag').textContent = 'Not paired';
   log('[pair] Session token cleared from this tab.');
 }
 function prettyBytes(kb) {
@@ -612,6 +627,55 @@ async function loadFirmwarePreflight() {
 }
 
 
+
+async function applyProjectivyHome() {
+  if (!sessionToken) return;
+  const accepted = window.confirm('Temporarily make Projectivy the X96 Home launcher? The current Home activity will be saved and a Restore previous Home button will be available.');
+  if (!accepted) return;
+  const button = $('projectivyApplyButton');
+  button.disabled = true;
+  $('homeExperimentOutput').textContent = 'Saving the current Home activity, switching to Projectivy and verifying the new Home target…';
+  try {
+    const result = await apiPost('/api/experiments/projectivy-home');
+    $('homeExperimentOutput').textContent = [
+      'PROJECTIVY HOME VERIFIED',
+      'Previous Home: ' + result.before,
+      'New Home: ' + result.after,
+      'Rollback saved on P30: ' + (result.rollbackAvailable ? 'YES' : 'NO'),
+      '',
+      'Press Home on the TV remote to test the launcher. Use Restore previous Home here to undo.'
+    ].join('\n');
+    log('[lab] Projectivy was set as Home and verified.');
+    await loadExperiments();
+  } catch (error) {
+    $('homeExperimentOutput').textContent = 'Launcher experiment failed: ' + error.message;
+    log('[lab] Projectivy Home experiment failed: ' + error.message);
+    await loadExperiments();
+  }
+}
+async function restoreOriginalHome() {
+  if (!sessionToken) return;
+  const accepted = window.confirm('Restore the exact Home activity saved before the Projectivy experiment?');
+  if (!accepted) return;
+  const button = $('homeRestoreButton');
+  button.disabled = true;
+  $('homeExperimentOutput').textContent = 'Restoring the original Home activity and verifying it…';
+  try {
+    const result = await apiPost('/api/experiments/home-restore');
+    $('homeExperimentOutput').textContent = [
+      'ORIGINAL HOME RESTORED',
+      result.restored,
+      'Rollback data removed: ' + (!result.rollbackAvailable ? 'YES' : 'NO')
+    ].join('\n');
+    log('[lab] Original Home activity restored.');
+    await loadExperiments();
+  } catch (error) {
+    $('homeExperimentOutput').textContent = 'Restore failed: ' + error.message + '\nThe saved rollback data remains on the P30 if restoration was incomplete.';
+    log('[lab] Original Home restore failed: ' + error.message);
+    await loadExperiments();
+  }
+}
+
 async function runPerformanceSample() {
   if (!sessionToken) return;
   const button = $('performanceSampleButton');
@@ -649,6 +713,20 @@ async function loadExperiments() {
     $('animationExperimentTag').textContent = data.rollbackAvailable ? 'Rollback saved' : 'Not applied';
     $('animationRestoreButton').disabled = !data.rollbackAvailable;
     $('animationApplyButton').disabled = Boolean(data.rollbackAvailable) || !data.ok;
+    const home = data.homeExperiment || {};
+    const homeSaved = Boolean(home.rollbackAvailable);
+    $('homeExperimentTag').textContent = homeSaved ? 'Rollback saved' : (home.currentHome || 'Home unknown');
+    $('projectivyApplyButton').disabled = !home.projectivyReady || homeSaved || home.currentHome === home.projectivyHome;
+    $('homeRestoreButton').disabled = !homeSaved;
+    $('homeExperimentOutput').textContent = [
+      'CURRENT HOME: ' + (home.currentHome || 'unknown'),
+      'PROJECTIVY INSTALLED: ' + (home.projectivyInstalled ? 'YES' : 'NO'),
+      'PROJECTIVY HOME ACTIVITY: ' + (home.projectivyHome || 'not resolved'),
+      'PROJECTIVY READY: ' + (home.projectivyReady ? 'YES' : 'NO'),
+      'ROLLBACK AVAILABLE: ' + (homeSaved ? 'YES' : 'NO'),
+      home.activeExperiment ? 'SAVED ORIGINAL: ' + home.activeExperiment.originalHome : '',
+      ...(home.errors || []).map(error => 'INFO: ' + error)
+    ].filter(Boolean).join('\n');
     $('experimentOutput').textContent = [
       'CURRENT ANDROID GLOBAL ANIMATION SCALES',
       ...Object.entries(values).map(([key, value]) => key + ': ' + (value === null ? 'system default / unset' : value + '×')),
