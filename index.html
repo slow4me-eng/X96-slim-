@@ -154,6 +154,14 @@
       </div>
       <div class="lab-output" id="experimentOutput">Pair the X96 to inspect the current animation settings and rollback state.</div>
     </div>
+
+    <div class="lab-card">
+      <div class="lab-status"><span class="eyebrow">Experiment 03 / benchmark</span><span class="tag">Read-only · 1 second</span></div>
+      <h4>CPU and load sample</h4>
+      <p>Samples aggregate CPU busy time over one second, reads the Linux load average and captures the top CPU processes. Repeat before and after a change to compare conditions.</p>
+      <div class="lab-actions"><button class="btn secondary" id="performanceSampleButton" onclick="runPerformanceSample()" disabled>Run performance sample</button></div>
+      <div class="lab-output" id="performanceOutput">Pair the X96 to run a read-only performance sample.</div>
+    </div>
     <div class="lab-card">
       <div class="lab-status"><span class="eyebrow">Experiment 02 / evidence</span><span class="tag">Read-only</span></div>
       <h4>Before / after evidence pack</h4>
@@ -231,6 +239,7 @@ function setConnection(connected, message, kind) {
   $('animationApplyButton').disabled = !connected;
   $('animationRestoreButton').disabled = !connected;
   $('labExportButton').disabled = !connected;
+  $('performanceSampleButton').disabled = !connected;
   document.querySelectorAll('.remote-key, .remote-arrow, .remote-ok').forEach(button => { button.disabled = !connected; });
   $('remoteStatus').textContent = connected ? 'Connected to the X96 local remote.' : 'Pair the X96 to enable the remote.';
   $('pairResult').textContent = message;
@@ -602,6 +611,35 @@ async function loadFirmwarePreflight() {
   }
 }
 
+
+async function runPerformanceSample() {
+  if (!sessionToken) return;
+  const button = $('performanceSampleButton');
+  button.disabled = true;
+  button.textContent = 'Sampling…';
+  $('performanceOutput').textContent = 'Sampling CPU for one second and collecting load/process data…';
+  try {
+    const result = await api('/api/performance-sample');
+    const p = result.performance || {};
+    $('performanceOutput').textContent = [
+      'CAPTURED: ' + (p.capturedAt || 'unknown'),
+      'CPU BUSY: ' + (p.cpuBusyPercent == null ? 'unavailable' : p.cpuBusyPercent + '%'),
+      'LOAD AVERAGE: ' + (p.loadAverage || 'unavailable'),
+      '',
+      'TOP CPU PROCESSES',
+      p.topProcesses || 'No process snapshot available',
+      p.error ? '\nERROR: ' + p.error : ''
+    ].join('\n');
+    log('[lab] Captured read-only CPU/load sample.');
+  } catch (error) {
+    $('performanceOutput').textContent = 'Performance sample failed: ' + error.message;
+    log('[lab] Performance sample failed: ' + error.message);
+  } finally {
+    button.disabled = !sessionToken;
+    button.textContent = 'Run performance sample';
+  }
+}
+
 async function loadExperiments() {
   if (!sessionToken) return;
   try {
@@ -705,6 +743,7 @@ async function exportBaseline() {
     const network = await api('/api/network');
     const firmwarePreflight = await api('/api/firmware-preflight');
     const experiments = await api('/api/experiments');
+    const performance = await api('/api/performance-sample');
     const snapshot = {
       capturedAt: new Date().toISOString(),
       project: 'X96 Slim / Overdrive',
@@ -716,6 +755,7 @@ async function exportBaseline() {
       network,
       firmwarePreflight,
       experiments,
+      performance,
       playbackLog: lastPlaybackLog
     };
     const blob = new Blob([JSON.stringify(snapshot, null, 2)], {type:'application/json'});
