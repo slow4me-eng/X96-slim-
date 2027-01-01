@@ -427,6 +427,31 @@ async function getApps() {
   };
 }
 
+async function getPerformanceSample() {
+  const command = [
+    'a="$(awk \'/^cpu / { t=0; for (i=2; i<=NF; i++) t+=$i; idle=$5+$6; print t, idle }\' /proc/stat)"',
+    'sleep 1',
+    'b="$(awk \'/^cpu / { t=0; for (i=2; i<=NF; i++) t+=$i; idle=$5+$6; print t, idle }\' /proc/stat)"',
+    'set -- $a; ta=$1; ia=$2; set -- $b; tb=$1; ib=$2',
+    'awk -v ta="$ta" -v ia="$ia" -v tb="$tb" -v ib="$ib" \'BEGIN { dt=tb-ta; di=ib-ia; if (dt>0) printf "CPU_BUSY_PERCENT=%.1f\\\\n", 100*(dt-di)/dt; else print "CPU_BUSY_PERCENT=unavailable" }\'',
+    'printf "LOAD_AVERAGE="; cat /proc/loadavg',
+    'printf "TOP_PROCESSES\\\\n"; dumpsys cpuinfo | head -n 12'
+  ].join('; ');
+  const result = await rootCommand(command, 8000);
+  const output = result.output || '';
+  const cpu = (output.match(/CPU_BUSY_PERCENT=([^\\s]+)/) || [])[1] || 'unavailable';
+  const load = (output.match(/LOAD_AVERAGE=([^\\n]+)/) || [])[1] || '';
+  const processes = (output.split('TOP_PROCESSES\\n')[1] || '').trim();
+  return {
+    ok: result.ok,
+    capturedAt: new Date().toISOString(),
+    cpuBusyPercent: cpu === 'unavailable' ? null : Number(cpu),
+    loadAverage: load,
+    topProcesses: processes,
+    error: result.error
+  };
+}
+
 async function getPlaybackChecks() {
   const commands = [];
   for (const [command, timeout] of [
@@ -535,7 +560,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/health') {
     return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 4 });
   }
-  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/playback-log', '/api/network', '/api/firmware-preflight', '/api/experiments'];
+  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/playback-log', '/api/network', '/api/firmware-preflight', '/api/experiments', '/api/performance-sample'];
   const remoteKeys = {
     up: 19, down: 20, left: 21, right: 22,
     ok: 23, enter: 66, back: 4, home: 3,
@@ -608,6 +633,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/experiments') {
       return sendJson(res, 200, { ok: true, experiments: await getExperimentStatus() });
+    }
+    if (url.pathname === '/api/performance-sample') {
+      return sendJson(res, 200, { ok: true, performance: await getPerformanceSample() });
     }
     if (isExperimentRoute) {
       const result = experimentId === 'animations-half'
