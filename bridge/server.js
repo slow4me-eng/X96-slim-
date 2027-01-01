@@ -153,9 +153,13 @@ async function applyAnimationExperiment() {
     });
     if (!changed.ok || !changed.current.ok ||
         !ANIMATION_SCALE_KEYS.every(key => changed.current.values[key] === 0.5)) {
-      await writeAnimationScales(state.original);
-      removeExperimentState();
-      return { ok: false, status: 500, error: 'The experiment could not be verified and the original settings were restored where possible.', details: changed.errors.concat(changed.current.errors) };
+      const rollback = await writeAnimationScales(state.original);
+      if (rollback.ok) removeExperimentState();
+      return { ok: false, status: 500, error: rollback.ok
+        ? 'The experiment could not be verified; original settings were restored.'
+        : 'The experiment could not be verified and rollback was incomplete. The saved rollback file was retained; retry Restore original values.',
+        rollbackAvailable: !rollback.ok,
+        details: changed.errors.concat(changed.current.errors, rollback.errors) };
     }
     return { ok: true, experiment: state.id, before: state.original, after: changed.current.values, rollbackAvailable: true };
   } catch (error) {
