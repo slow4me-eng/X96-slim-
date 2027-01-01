@@ -48,6 +48,10 @@ The local bridge uses fixed, allowlisted read-only commands through Magisk su. T
 
 The bridge has not yet been installed or tested on the physical X96. Do not treat the dashboard as connected until it completes authenticated pairing and shows live values.
 
+## Optional automatic start
+
+For hands-off startup after reboot, install Termux:Boot from the same source as Termux (official project: https://github.com/termux/termux-boot), open Termux:Boot once, then in Termux run: mkdir -p ~/.termux/boot && cp ~/x96-slim/bridge/termux-boot/start-x96-bridge ~/.termux/boot/start-x96-bridge && chmod +x ~/.termux/boot/start-x96-bridge. The script starts the bridge and writes its private runtime log to ~/.x96-slim-bridge.log. This is optional; first verify the bridge works with a manual start.
+
 ## Firmware research
 
 The official X96 Max Plus Ultra device page currently lists slimBOXtv 11.52, dated 1 May 2025, for Amlogic S905X4 with Mali-G31 MP2. This is newer than the owner's installed 11.20 build, but it is only a candidate: the exact board revision and safe recovery path must be verified before considering it. Official page: https://slimboxtv.ru/x96max-plus-ultra/.
