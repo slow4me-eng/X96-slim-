@@ -317,6 +317,28 @@ function filterApps() {
     list.appendChild(empty);
   }
 }
+async function launchApp(appId, button) {
+  if (!sessionToken) return;
+  const previous = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Opening…';
+  try {
+    const response = await fetch('/api/launch/' + encodeURIComponent(appId), {
+      method:'POST',
+      cache:'no-store',
+      headers:{'X-X96-Token':sessionToken}
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Launch was not confirmed');
+    button.textContent = 'Opened';
+    log('[apps] Launch requested for allowlisted app: ' + data.app + '.');
+    setTimeout(() => { button.disabled = false; button.textContent = previous; }, 1800);
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = previous;
+    log('[apps] Could not launch ' + appId + ': ' + error.message);
+  }
+}
 async function loadPlaybackChecks() {
   try {
     const result = await api('/api/playback');
