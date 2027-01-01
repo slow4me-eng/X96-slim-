@@ -101,6 +101,8 @@
   <div class="card"><div class="actions"><button class="btn secondary" onclick="refreshAll()" id="diagButton" disabled>Refresh diagnostics</button><button class="btn secondary" onclick="loadApps()" id="appsButton" disabled>List installed apps</button><button class="btn secondary" onclick="loadPlaybackChecks()" id="playbackButton" disabled>Inspect YouTube path</button><button class="btn secondary" onclick="exportBaseline()" id="exportButton" disabled>Prepare baseline JSON</button></div>
     <div id="baselineResult" class="muted" style="margin-top:10px">A local baseline file can be prepared after pairing.</div>
     <div id="diagOutput" class="console" style="margin-top:12px">Pair the X96 to retrieve memory, storage, thermal and uptime readings.</div>
+    <div class="small-actions"><button class="btn secondary" onclick="loadNetworkDiagnostics()" id="networkButton" disabled>Inspect Wi-Fi / DNS path</button></div>
+    <div id="networkOutput" class="console" style="margin-top:10px">Network addresses, default route, DNS and Private DNS status will appear here.</div>
     <div id="playbackOutput" class="console" style="margin-top:12px">YouTube version, Play Services, home activity and hardware codec checks will appear here.</div>
     <div class="small-actions"><button class="btn secondary" onclick="capturePlaybackLog()" id="playbackLogButton" disabled>Capture last playback errors</button></div>
     <div class="muted" style="margin-top:7px">Reproduce the failed long-form video first, then capture. Codec XML entries are only declarations, not proof of working hardware decoding. Reproduce the error and capture logs for runtime evidence. Only matching media/codec/network log lines are returned; URLs and video IDs are redacted, and full system logs are not exposed.</div>
@@ -181,6 +183,7 @@ function setConnection(connected, message, kind) {
   $('playbackLogButton').disabled = !connected;
   $('firmwareButton').disabled = !connected;
   $('exportButton').disabled = !connected;
+  $('networkButton').disabled = !connected;
   document.querySelectorAll('.remote-key, .remote-arrow, .remote-ok').forEach(button => { button.disabled = !connected; });
   $('remoteStatus').textContent = connected ? 'Connected to the X96 local remote.' : 'Pair the X96 to enable the remote.';
   $('pairResult').textContent = message;
@@ -391,6 +394,31 @@ async function sendRemoteKey(key) {
     $('remoteStatus').textContent = 'Remote error: ' + error.message;
   }
 }
+async function loadNetworkDiagnostics() {
+  try {
+    const result = await api('/api/network');
+    const n = result.network || {};
+    $('networkOutput').textContent = [
+      'IP ADDRESSES',
+      n.addresses || 'No global IPv4 address reported',
+      '',
+      'DEFAULT ROUTE',
+      n.defaultRoute || 'No default route reported',
+      '',
+      'DNS PROPERTIES',
+      n.dnsProperties || 'No DNS properties reported',
+      '',
+      'PRIVATE DNS MODE',
+      n.privateDnsMode || 'not reported',
+      'PRIVATE DNS HOSTNAME',
+      n.privateDnsSpecifier || 'not set / not reported'
+    ].join('\n');
+    log('[network] Read network route, DNS and Private DNS state.');
+  } catch (error) {
+    $('networkOutput').textContent = 'Network inspection failed: ' + error.message;
+    log('[network] ' + error.message);
+  }
+}
 async function capturePlaybackLog() {
   if (!sessionToken) return;
   $('playbackLogButton').disabled = true;
@@ -498,6 +526,7 @@ async function exportBaseline() {
     const diagnostics = await api('/api/diagnostics');
     const apps = await api('/api/apps');
     const playback = await api('/api/playback');
+    const network = await api('/api/network');
     const firmwarePreflight = await api('/api/firmware-preflight');
     const snapshot = {
       capturedAt: new Date().toISOString(),
@@ -507,6 +536,7 @@ async function exportBaseline() {
       diagnostics,
       apps,
       playback,
+      network,
       firmwarePreflight,
       playbackLog: lastPlaybackLog
     };
