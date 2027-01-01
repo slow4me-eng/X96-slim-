@@ -45,8 +45,13 @@ The local bridge uses fixed, allowlisted commands through Magisk su. Diagnostics
 ## Install on the X96 (not done yet)
 
 1. Install Termux on the X96 from its official source and install Node.js inside Termux.
-2. In Termux run: pkg update -y && pkg install -y nodejs git && git clone https://github.com/slow4me-eng/X96-slim-.git ~/x96-slim
-3. Start the bridge with: cd ~/x96-slim && node bridge/server.js.
+2. In Termux run this one-line setup command (it clones on first use and fast-forwards an existing project folder on later runs):
+
+```sh
+pkg update -y && pkg install -y nodejs git && if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" && git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" && cd "$HOME/x96-slim"; fi && node bridge/server.js
+```
+
+3. To update later, stop the running bridge with Ctrl+C, then run: `cd ~/x96-slim && git pull --ff-only && node bridge/server.js`.
 4. Approve the Magisk root prompt if Android displays it.
 5. Copy the pairing token printed in Termux, then open the LAN URL from Safari on the same Wi-Fi. If the token was generated on an earlier run, retrieve it in Termux with: cat ~/.x96-slim-token.
 
