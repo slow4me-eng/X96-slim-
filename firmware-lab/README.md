@@ -40,6 +40,10 @@ Important limitations:
 Alternative model databases:
 - ophub/amlogic-s9xxx-armbian and ophub/amlogic-s9xxx-openwrt contain entries for X96-Max-Plus-Ultra / S905X4 / SC2, including a named device tree. These are references to compare against live board data, not interchangeable firmware images.
 
+## No-PC media-writing option to investigate
+
+EtchDroid is an Android image writer that supports USB flash drives and USB SD-card adapters, and supports modern Debian/Ubuntu images. It does not write to the phone's internal SD slot and does not list USB hubs or external SSDs as supported. A P30 Pro + USB-C OTG adapter + USB SD reader may therefore be a PC-free way to prepare removable boot media, but this exact P30/adapter/card combination has not been tested. Official project: https://github.com/EtchDroid/EtchDroid. Do not write an image yet: first decide whether the Linux image's missing Wi-Fi and S905X4 audio are acceptable, verify the selected image checksum, and keep the internal eMMC untouched.
+
 ## Build gates
 
 No firmware build or install is authorized by this document. Before producing any flashable image, the lab must have:
