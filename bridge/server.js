@@ -184,8 +184,15 @@ async function getApps() {
     { id: 'youtube', label: 'YouTube for Android TV', packageName: 'com.google.android.youtube.tv', purpose: 'Long-form playback' },
     { id: 'projectivy', label: 'Projectivy Launcher', packageName: 'com.spocky.projengmenu', purpose: 'Home screen' },
     { id: 'kodi', label: 'Kodi', packageName: 'org.xbmc.kodi', purpose: 'Media library' },
-    { id: 'chrome', label: 'Chrome', packageName: 'com.android.chrome', purpose: 'Browser playback fallback' }
-  ].map(item => Object.assign({}, item, { installed: packages.includes(item.packageName) }));
+    { id: 'chrome', label: 'Chrome', packageName: 'com.android.chrome', purpose: 'Browser playback fallback' },
+    { id: 'smarttube', label: 'SmartTube Stable (current ID)', packageName: 'org.smarttube.stable', purpose: 'Alternative YouTube client' },
+    { id: 'smarttube-beta', label: 'SmartTube Beta (current ID)', packageName: 'org.smarttube.beta', purpose: 'Alternative YouTube client' },
+    { id: 'smarttube-fdroid', label: 'SmartTube F-Droid (current ID)', packageName: 'org.smarttube.fdroid', purpose: 'Alternative YouTube client' },
+    { label: 'Legacy SmartTube package - verify source', packageName: 'com.teamsmart.videomanager.tv', purpose: 'Old application ID; inspect only', legacy: true }
+  ].map(item => Object.assign({}, item, {
+    installed: packages.includes(item.packageName),
+    launchable: Boolean(item.id) && packages.includes(item.packageName)
+  }));
   return { ok: result.ok, count: packages.length, packages, tracked, error: result.error };
 }
 
@@ -257,7 +264,10 @@ const server = http.createServer(async (req, res) => {
     youtube: 'com.google.android.youtube.tv',
     projectivy: 'com.spocky.projengmenu',
     kodi: 'org.xbmc.kodi',
-    chrome: 'com.android.chrome'
+    chrome: 'com.android.chrome',
+    smarttube: 'org.smarttube.stable',
+    'smarttube-beta': 'org.smarttube.beta',
+    'smarttube-fdroid': 'org.smarttube.fdroid'
   };
   const launchMatch = url.pathname.match(/^\/api\/launch\/([a-z]+)$/);
   const launchId = launchMatch ? launchMatch[1] : '';
