@@ -277,7 +277,10 @@ async function getPlaybackChecks() {
     rootCommand('dumpsys package org.smarttube.stable | grep -m1 "versionName=" || true', 10000),
     rootCommand('dumpsys package org.smarttube.beta | grep -m1 "versionName=" || true', 10000),
     rootCommand('dumpsys package org.smarttube.fdroid | grep -m1 "versionName=" || true', 10000),
-    rootCommand('dumpsys package com.teamsmart.videomanager.tv | grep -m1 "versionName=" || true', 10000)
+    rootCommand('dumpsys package com.teamsmart.videomanager.tv | grep -m1 "versionName=" || true', 10000),
+    rootCommand('dumpsys package com.spocky.projengmenu | grep -m1 "versionName=" || true', 10000),
+    rootCommand('dumpsys package org.xbmc.kodi | grep -m1 "versionName=" || true', 10000),
+    rootCommand('dumpsys package com.android.chrome | grep -m1 "versionName=" || true', 10000)
   ]);
   const codecLines = commands[3].output.split('\n').filter(Boolean);
   const decoderDeclared = expression => codecLines.some(line => /decoder/i.test(line) && expression.test(line));
@@ -296,6 +299,9 @@ async function getPlaybackChecks() {
     smartTubeBetaVersion: commands[5].output,
     smartTubeFdroidVersion: commands[6].output,
     legacySmartTubeVersion: commands[7].output,
+    projectivyVersion: commands[8].output,
+    kodiVersion: commands[9].output,
+    chromeVersion: commands[10].output,
     commandStatus: commands.map(result => result.ok),
     errors: commands.filter(result => !result.ok).map(result => result.error)
   };
