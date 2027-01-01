@@ -131,7 +131,7 @@ function isLocalBridgeOrigin() {
     (Number(ipv4[1]) === 172 && Number(ipv4[2]) >= 16 && Number(ipv4[2]) <= 31) ||
     (Number(ipv4[1]) === 192 && Number(ipv4[2]) === 168)
   );
-  return location.protocol === 'http:' && (privateIp || host === 'localhost' || host.endsWith('.local'));
+  return location.protocol === 'http:' && (privateIp || host === 'localhost');
 }
 function setConnection(connected, message, kind) {
   $('connectionPill').innerHTML = '<span class="dot ' + (connected ? 'good' : 'bad') + '"></span>' + (connected ? 'Paired' : 'Not paired');
