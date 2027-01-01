@@ -43,6 +43,10 @@ assert.doesNotMatch(server, /req\.on\(['"]data['"]/, 'server must not accept arb
 assert.match(html, /X-X96-Token/, 'dashboard must send the pairing token in a request header');
 assert.match(html, /sessionStorage\.setItem\('x96-slim-token'/, 'token should be stored only for the current tab session');
 assert.match(html, /async function exportBaseline\(/, 'baseline export control should be functional');
+assert.match(html, /const playback = await api\('\/api\/playback'\)/, 'baseline export should include playback diagnostics');
+assert.match(html, /const firmwarePreflight = await api\('\/api\/firmware-preflight'\)/, 'baseline export should include firmware identity preflight');
+assert.match(html, /lastPlaybackLog/, 'baseline export should include a captured playback log when available');
+assert.match(html, /Keep requests sequential/, 'baseline collection should avoid flooding the TV box with parallel root commands');
 assert.match(html, /if \(item\.launchable\)/, 'only installed allowlisted apps should display launch controls');
 assert.match(html, /FOUND · VERIFY SOURCE/, 'legacy SmartTube app must be flagged for source verification');
 assert.match(html, /async function launchApp\(appId, button\)/, 'dashboard must have a user-triggered launch handler');
