@@ -72,7 +72,7 @@
     <div id="diagOutput" class="console" style="margin-top:12px">Pair the X96 to retrieve memory, storage, thermal and uptime readings.</div>
     <div id="playbackOutput" class="console" style="margin-top:12px">YouTube version, Play Services, home activity and hardware codec checks will appear here.</div>
     <div class="small-actions"><button class="btn secondary" onclick="capturePlaybackLog()" id="playbackLogButton" disabled>Capture last playback errors</button></div>
-    <div class="muted" style="margin-top:7px">Reproduce the failed long-form video first, then capture. Only matching media/codec/network log lines are returned; URLs and video IDs are redacted, and full system logs are not exposed.</div>
+    <div class="muted" style="margin-top:7px">Reproduce the failed long-form video first, then capture. Codec XML entries are only declarations, not proof of working hardware decoding. Reproduce the error and capture logs for runtime evidence. Only matching media/codec/network log lines are returned; URLs and video IDs are redacted, and full system logs are not exposed.</div>
     <div id="playbackLogOutput" class="console" style="margin-top:10px">No playback log captured in this session.</div>
   </div>
 </section>
@@ -391,6 +391,9 @@ async function loadPlaybackChecks() {
       '',
       'DEFAULT HOME ACTIVITY',
       p.defaultHomeActivity || 'No HOME activity reported',
+      '',
+      'ADVERTISED DECODER DECLARATIONS (NOT A PLAYBACK GUARANTEE)',
+      Object.entries(p.advertisedDecoders || {}).map(([codec, present]) => codec.toUpperCase() + ': ' + (present ? 'DECLARED' : 'NOT FOUND')).join('\n'),
       '',
       'VIDEO CODEC CONFIGURATION',
       p.codecInventory || 'No readable media_codecs XML found',
