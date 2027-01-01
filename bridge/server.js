@@ -117,6 +117,9 @@ function readHomeExperimentState() {
     if (!state || state.id !== 'projectivy-home' ||
         typeof state.originalHome !== 'string' ||
         !/^[A-Za-z0-9._]+\/[A-Za-z0-9._$]+$/.test(state.originalHome) ||
+        typeof state.targetHome !== 'string' ||
+        !state.targetHome.startsWith(PROJECTIVY_PACKAGE + '/') ||
+        !/^[A-Za-z0-9._]+\/[A-Za-z0-9._$]+$/.test(state.targetHome) ||
         state.originalHome === state.targetHome) return null;
     return state;
   } catch (_) {
