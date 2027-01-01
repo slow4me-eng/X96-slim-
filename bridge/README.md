@@ -16,13 +16,13 @@ Install Termux on the P30 from one official source: GitHub Releases (https://git
 In Termux run this one-line setup command. It clones the project on first use and fast-forwards an existing checkout later:
 
 ```sh
-pkg update -y && pkg install -y nodejs android-tools git && if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" && git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" && cd "$HOME/x96-slim"; fi
+pkg update -y && pkg install -y nodejs android-tools git && export PATH="$PREFIX/bin:$PATH" && if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" && git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" && cd "$HOME/x96-slim"; fi
 ```
 
 Then connect to the X96 and start the bridge:
 
 ```sh
-cd ~/x96-slim && adb connect 192.168.1.5:5555 && X96_ADB_TARGET=192.168.1.5:5555 node bridge/server.js
+cd "$HOME/x96-slim" && export PATH="$PREFIX/bin:$PATH" && "$PREFIX/bin/adb" connect 192.168.1.5:5555 && PATH="$PREFIX/bin:$PATH" X96_ADB_TARGET=192.168.1.5:5555 node bridge/server.js
 ```
 
 If the TV shows an ADB/RSA authorization prompt, approve this P30. It is a separate ADB client identity from Bugjaeger, so it may ask once even though Bugjaeger already connects. Then approve the Magisk root request.
