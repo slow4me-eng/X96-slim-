@@ -12,7 +12,7 @@ It is intended for a rooted ARM64 Android phone acting as USB host, with an Amlo
 - `check`: verify the image and selected partition before USB is touched.
 - `flash`: currently restricted to the `super` partition. CRC and SHA-1 prechecks cannot be disabled. The box verifies the written partition before reboot.
 
-The `flash` command requires the explicit text `--confirm X96MAXPLUSULTRA`. This is a guardrail, **not** proof that a firmware image is compatible.
+The CLI contains a hard stop on all flash attempts. The checks in this build are read-only.
 
 ## Important limits
 
@@ -21,26 +21,31 @@ The `flash` command requires the explicit text `--confirm X96MAXPLUSULTRA`. This
 - It does not erase the whole eMMC and refuses the protected `bootloader` and `_aml_dtb` partitions through the upstream safety checks.
 - It must only be used with an image for the exact X96 Max Plus Ultra board revision. Do not flash an X96 X4, X96 Max Plus (S905X3), or generic S905X4 image just because the chipset name matches.
 
-## Build on the Huawei (Termux)
+## Use on the Huawei (Termux)
 
-Install Termux from a current supported source, open it, then run:
-
-```bash
-pkg update -y
-pkg install -y git rust clang make pkg-config
-git clone --branch termux-flasher-lab https://github.com/slow4me-eng/X96-slim-.git
-cd X96-slim-/termux-flasher
-./build.sh
-```
-
-Root is used only when probing the connected USB device, because Android normally restricts raw USB device access:
+The CI build publishes a native ARM64 Android executable in the GitHub Actions artifact named `x96-amlogic-flash-aarch64-android`. Copy the executable into Termux's home directory, then run:
 
 ```bash
-su -c "$HOME/X96-slim-/termux-flasher/target/release/x96-amlogic-flash devices"
-su -c "$HOME/X96-slim-/termux-flasher/target/release/x96-amlogic-flash probe"
+mkdir -p "$HOME/bin"
+cp ~/storage/downloads/x96-amlogic-flash "$HOME/bin/"
+chmod 700 "$HOME/bin/x96-amlogic-flash"
 ```
 
-No flash command should be run until the image is inspected and the box is detected in ADNL U-Boot stage.
+For USB visibility, connect the box to the phone's USB-C OTG host connection, then run the read-only commands as root:
+
+```bash
+su -c "$HOME/bin/x96-amlogic-flash devices"
+su -c "$HOME/bin/x96-amlogic-flash probe"
+```
+
+To inspect an Amlogic firmware image already stored in Downloads:
+
+```bash
+"$HOME/bin/x96-amlogic-flash" info ~/storage/downloads/firmware.img
+"$HOME/bin/x96-amlogic-flash" check ~/storage/downloads/firmware.img
+```
+
+The `flash` command is blocked in this build. No partitions will be written.
 
 ## Based on
 
