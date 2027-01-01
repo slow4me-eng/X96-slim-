@@ -11,6 +11,8 @@ assert.match(server, /crypto\.timingSafeEqual/, 'token checks should use constan
 assert.match(server, /url\.pathname === '\/' \|\| url\.pathname === '\/index\.html'/, 'only the dashboard entry point should be served');
 assert.match(server, /if \(!isAuthorized\(req\)\)/, 'API routes must require authentication');
 assert.match(server, /rootCommand\('id -u'\)/, 'live root status must verify the effective UID');
+assert.match(server, /function shellQuote\(value\)/, 'ADB shell commands must be quoted as one remote argument');
+assert.match(server, /'shell', 'su -c ' \+ shellQuote\(command\)/, 'ADB must pass the complete command as one su -c argument');
 assert.match(server, /X96_ADB_TARGET/, 'the bridge must support running from the P30 over ADB');
 assert.match(server, /'shell', 'su', '-c', command/, 'P30 mode must execute fixed commands on the remote X96 through ADB');
 assert.match(server, /function ensureAdbConnection\(\)/, 'P30 mode must verify the ADB connection before serving');
