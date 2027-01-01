@@ -11,6 +11,14 @@ assert.match(server, /crypto\.timingSafeEqual/, 'token checks should use constan
 assert.match(server, /url\.pathname === '\/' \|\| url\.pathname === '\/index\.html'/, 'only the dashboard entry point should be served');
 assert.match(server, /if \(!isAuthorized\(req\)\)/, 'API routes must require authentication');
 assert.match(server, /rootCommand\('id -u'\)/, 'live root status must verify the effective UID');
+assert.match(server, /const ANIMATION_SCALE_KEYS = \['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'\]/, 'experiments must use only the three fixed Android UI animation settings');
+assert.match(server, /function applyAnimationExperiment\(\)/, 'reversible animation experiment must be implemented');
+assert.match(server, /function restoreAnimationExperiment\(\)/, 'animation experiment must have a rollback action');
+assert.match(server, /settings get global /, 'experiment must capture original settings before changing them');
+assert.match(server, /settings put global /, 'experiment must apply only fixed validated animation scale values');
+assert.match(server, /settings delete global /, 'experiment must restore previously unset animation keys');
+assert.match(server, /EXPERIMENT_STATE_FILE/, 'rollback state must persist outside the served web directory');
+assert.match(server, /\/api\/experiments/, 'authenticated experiment status endpoint must exist');
 assert.match(server, /device\.\*not found\|transport\|connection/, 'ADB should detect common transient transport failures');
 assert.match(server, /execFilePromise\('adb', \['connect', ADB_TARGET\], 8000\)/, 'ADB transport recovery should reconnect once before retrying the command');
 assert.match(server, /for \(const \[command, timeout\] of \[/, 'system diagnostics should execute rooted commands sequentially');
@@ -91,5 +99,11 @@ assert.match(html, /INSTALLED · DISABLED/, 'disabled packages must be visibly f
 assert.match(html, /projectivyVersion/, 'playback panel should show launcher version');
 assert.match(html, /FOUND · VERIFY SOURCE/, 'legacy SmartTube app must be flagged for source verification');
 assert.match(html, /async function launchApp\(appId, button\)/, 'dashboard must have a user-triggered launch handler');
+assert.match(html, /id="lab"/, 'dashboard should expose the experiment lab');
+assert.match(html, /Apply 0.5× experiment/, 'dashboard should expose the fixed reversible animation experiment');
+assert.match(html, /Restore original values/, 'dashboard should expose experiment rollback');
+assert.match(html, /async function loadExperiments\(/, 'dashboard should display live experiment and rollback state');
+assert.match(html, /setInterval\(\(\) =>/, 'optional live refresh should run while the paired page remains active');
+assert.match(html, /export AI lab report/, 'dashboard should expose an AI handoff report');
 
 console.log('X96 bridge security and dashboard contract checks passed.');
