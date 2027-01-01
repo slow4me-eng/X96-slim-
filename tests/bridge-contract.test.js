@@ -25,6 +25,10 @@ assert.match(server, /launchMatch = url\.pathname\.match/, 'allowlisted app laun
 assert.match(server, /const launchPackages = \{/, 'app launch package map should be fixed in source');
 assert.match(server, /youtube: 'com\.google\.android\.youtube\.tv'/, 'YouTube launch must map to a fixed package');
 assert.match(server, /projectivy: 'com\.spocky\.projengmenu'/, 'Projectivy launch must map to a fixed package');
+assert.match(server, /smarttube: 'org\.smarttube\.stable'/, 'SmartTube stable must use current official package id');
+assert.match(server, /'smarttube-beta': 'org\.smarttube\.beta'/, 'SmartTube beta must use current official package id');
+assert.doesNotMatch(server.slice(server.indexOf('const launchPackages'), server.indexOf('const launchMatch')), /com\.teamsmart\.videomanager\.tv/, 'legacy SmartTube app id must never be launchable');
+assert.match(server, /com\.teamsmart\.videomanager\.tv/, 'legacy SmartTube id should remain visible for verification only');
 assert.match(server, /monkey -p ' \+ packageName \+ ' 1/, 'app launch command must use the allowlisted package map');
 assert.match(server, /Request body not accepted/, 'launch endpoint must reject request bodies');
 assert.doesNotMatch(server, /Access-Control-Allow-Origin/i, 'bridge must not enable cross-origin access');
