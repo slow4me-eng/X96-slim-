@@ -61,8 +61,14 @@
   </div>
 </section>
 <section class="section hidden" id="appsSection">
-  <div class="sectionhead"><h3>Installed third-party apps</h3><span class="tag" id="appCount">0 apps</span></div>
-  <div class="card"><input class="filter" id="appFilter" placeholder="Filter package names…" oninput="filterApps()" autocomplete="off"><div class="app-list" id="appList"></div></div>
+  <div class="sectionhead"><h3>Installed apps & compatibility</h3><span class="tag" id="appCount">0 apps</span></div>
+  <div class="card">
+    <div class="metriclabel">Core app presence checks</div>
+    <div class="app-list" id="coreAppChecks"></div>
+    <div class="metriclabel" style="margin-top:16px">All installed package names</div>
+    <input class="filter" id="appFilter" placeholder="Filter package names…" oninput="filterApps()" autocomplete="off" style="margin-top:10px">
+    <div class="app-list" id="appList"></div>
+  </div>
 </section>
 <section class="section">
   <div class="sectionhead"><h3>Upgrade workbench</h3><span class="muted">Roadmap</span></div>
@@ -242,10 +248,19 @@ async function loadApps() {
   const result = await api('/api/apps');
   const apps = result.apps || {};
   installedApps = apps.packages || [];
-  $('appCount').textContent = installedApps.length + ' apps';
+  $('appCount').textContent = installedApps.length + ' packages';
+  const checks = $('coreAppChecks');
+  checks.replaceChildren();
+  (apps.tracked || []).forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'app-row';
+    row.textContent = item.label + ' · ' + (item.installed ? 'INSTALLED' : 'NOT DETECTED') + ' · ' + item.packageName;
+    row.style.borderColor = item.installed ? '#315c4b' : '#65502e';
+    checks.appendChild(row);
+  });
   $('appsSection').classList.remove('hidden');
   filterApps();
-  log('[apps] Retrieved ' + installedApps.length + ' third-party package names (read-only).');
+  log('[apps] Retrieved ' + installedApps.length + ' installed package names plus core app checks (read-only).');
 }
 function filterApps() {
   const filter = $('appFilter').value.trim().toLowerCase();
