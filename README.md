@@ -28,7 +28,7 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
 
-The local bridge uses fixed, allowlisted commands through Magisk su. Diagnostics are read-only; the only initial state-changing endpoint is a user-triggered launch of one of four fixed app packages. There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
+The local bridge uses fixed, allowlisted commands through Magisk su. Diagnostics are read-only; the only initial state-changing endpoint is a user-triggered launch of one of four fixed app packages (YouTube TV, Projectivy, Kodi or Chrome). There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
 
 ## Security model
 
