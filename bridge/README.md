@@ -53,5 +53,5 @@ GET /health is an unauthenticated liveness check and reveals no token or device 
 - The local HTTP connection is not encrypted; use only a trusted private Wi-Fi network.
 - No CORS is enabled. The hosted Render preview is not the controller; open the local bridge URL instead.
 - Only the dashboard entry page is served. bridge/server.js, hidden files and the pairing-token file are not served.
-- The server exposes no arbitrary shell, write, app install/uninstall, app data clearing, bootloader, firmware flash, partition or reset commands. The four named app-launch routes are fixed package mappings, reject request bodies and are available only after authenticated same-origin requests.
+- The server exposes no arbitrary shell, write, app install/uninstall, app data clearing, bootloader, firmware flash, partition or reset commands. SmartTube launch actions accept only current official package IDs; the old com.teamsmart.videomanager.tv package is listed for inspection only, never launched. The four named app-launch routes are fixed package mappings, reject request bodies and are available only after authenticated same-origin requests.
 - The bridge is not yet installed or validated on the physical X96. Pairing must succeed before its output is trusted.
