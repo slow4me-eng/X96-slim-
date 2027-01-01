@@ -728,7 +728,7 @@ async function exportBaseline() {
     link.style.color = 'var(--cyan)';
     const result = $('baselineResult');
     result.replaceChildren(link);
-    $('labExportStatus').textContent = 'Report prepared on this phone. Tap the link above to save it, then attach the JSON here for analysis.';
+    $('labExportStatus').replaceChildren(link.cloneNode(true));
     log('[baseline] AI lab report prepared locally. Tap the download link to save it to Files; no data was uploaded.');
   } catch (error) {
     log('[baseline] Export failed: ' + error.message);
