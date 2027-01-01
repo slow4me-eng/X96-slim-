@@ -239,7 +239,7 @@ const server = http.createServer(async (req, res) => {
     });
   }
   if (req.method === 'GET' && url.pathname === '/health') {
-    return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 2 });
+    return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 3 });
   }
   const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/firmware-preflight'];
   const launchPackages = {
@@ -310,5 +310,5 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('X96 Slim local bridge listening on port ' + PORT);
   console.log('Open on the same Wi-Fi: http://<X96-LAN-IP>:' + PORT);
   console.log('LAN addresses: ' + (addresses.join(', ') || 'not detected'));
-  console.log('Read-only API active; no arbitrary shell or firmware actions are exposed.');
+  console.log('Diagnostics are read-only; only four fixed app-launch actions are enabled. No arbitrary shell or firmware actions are exposed.');
 });
