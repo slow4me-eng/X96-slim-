@@ -68,7 +68,8 @@
 </section>
 <section class="section">
   <div class="sectionhead"><h3>Diagnostics</h3><span class="muted">Read-only · live after pairing</span></div>
-  <div class="card"><div class="actions"><button class="btn secondary" onclick="refreshAll()" id="diagButton" disabled>Refresh diagnostics</button><button class="btn secondary" onclick="loadApps()" id="appsButton" disabled>List installed apps</button><button class="btn secondary" onclick="loadPlaybackChecks()" id="playbackButton" disabled>Inspect YouTube path</button><button class="btn secondary" onclick="exportBaseline()" id="exportButton" disabled>Save baseline JSON</button></div>
+  <div class="card"><div class="actions"><button class="btn secondary" onclick="refreshAll()" id="diagButton" disabled>Refresh diagnostics</button><button class="btn secondary" onclick="loadApps()" id="appsButton" disabled>List installed apps</button><button class="btn secondary" onclick="loadPlaybackChecks()" id="playbackButton" disabled>Inspect YouTube path</button><button class="btn secondary" onclick="exportBaseline()" id="exportButton" disabled>Prepare baseline JSON</button></div>
+    <div id="baselineResult" class="muted" style="margin-top:10px">A local baseline file can be prepared after pairing.</div>
     <div id="diagOutput" class="console" style="margin-top:12px">Pair the X96 to retrieve memory, storage, thermal and uptime readings.</div>
     <div id="playbackOutput" class="console" style="margin-top:12px">YouTube version, Play Services, home activity and hardware codec checks will appear here.</div>
     <div class="small-actions"><button class="btn secondary" onclick="capturePlaybackLog()" id="playbackLogButton" disabled>Capture last playback errors</button></div>
@@ -120,6 +121,7 @@ const $ = id => document.getElementById(id);
 let sessionToken = '';
 let installedApps = [];
 let lastPlaybackLog = null;
+let baselineObjectUrl = '';
 function log(message) {
   const box = $('log');
   box.textContent += '\n' + new Date().toLocaleTimeString() + ' ' + message;
@@ -460,15 +462,16 @@ async function exportBaseline() {
       playbackLog: lastPlaybackLog
     };
     const blob = new Blob([JSON.stringify(snapshot, null, 2)], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
+    if (baselineObjectUrl) URL.revokeObjectURL(baselineObjectUrl);
+    baselineObjectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = url;
+    link.href = baselineObjectUrl;
     link.download = 'x96-overdrive-baseline-' + new Date().toISOString().replace(/[:.]/g,'-') + '.json';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-    log('[baseline] Saved a local JSON snapshot to this iPhone. No data was uploaded.');
+    link.textContent = 'Tap to save the X96 baseline JSON to Files';
+    link.style.color = 'var(--cyan)';
+    const result = $('baselineResult');
+    result.replaceChildren(link);
+    log('[baseline] Baseline prepared locally. Tap the download link to save it to Files; no data was uploaded.');
   } catch (error) {
     log('[baseline] Export failed: ' + error.message);
   }
