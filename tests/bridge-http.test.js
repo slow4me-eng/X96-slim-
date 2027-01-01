@@ -59,7 +59,7 @@ async function main() {
 
     const health = await request('GET', '/health');
     assert.equal(health.status, 200, 'health route should be public and respond');
-    assert.equal(JSON.parse(health.body).version, 3, 'health endpoint should report current bridge version');
+    assert.equal(JSON.parse(health.body).version, 4, 'health endpoint should report current bridge version');
 
     const dashboard = await request('GET', '/');
     assert.equal(dashboard.status, 200, 'local dashboard should be served');
@@ -82,6 +82,24 @@ async function main() {
 
     const allowedOrigin = await request('GET', '/health', { Origin: 'http://127.0.0.1:' + port });
     assert.equal(allowedOrigin.status, 200, 'same-origin local request should be accepted');
+
+    const experimentsNoToken = await request('GET', '/api/experiments');
+    assert.equal(experimentsNoToken.status, 401, 'experiment status must require pairing authentication');
+
+    const experimentWrongMethod = await request('GET', '/api/experiments/animations-half');
+    assert.equal(experimentWrongMethod.status, 405, 'state-changing experiments must require POST');
+
+    const experimentWithoutToken = await request('POST', '/api/experiments/animations-half');
+    assert.equal(experimentWithoutToken.status, 401, 'animation experiment must require pairing authentication');
+
+    const unknownExperiment = await request('POST', '/api/experiments/not-allowlisted', { 'X-X96-Token': token });
+    assert.equal(unknownExperiment.status, 404, 'unknown experiment IDs must be rejected');
+
+    const experimentBody = await request('POST', '/api/experiments/animations-half', {
+      'X-X96-Token': token,
+      'Content-Type': 'text/plain'
+    }, 'arbitrary');
+    assert.equal(experimentBody.status, 413, 'experiment actions must not accept arbitrary request bodies');
 
     const wrongMethod = await request('GET', '/api/launch/youtube');
     assert.equal(wrongMethod.status, 405, 'app launch endpoint should require POST');
