@@ -1,6 +1,6 @@
 # X96 Slim local bridge
 
-The bridge serves the dashboard and API from the same local origin. It is an experimental, read-only controller for the X96 Max Plus Ultra.
+The bridge serves the dashboard and API from the same local origin. It is an experimental controller for the X96 Max Plus Ultra; diagnostics are read-only, with separate fixed allowlists for app launch and remote key actions.
 
 ## Recommended setup: host the bridge on the P30 Pro
 
