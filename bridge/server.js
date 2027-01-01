@@ -35,6 +35,41 @@ function loadToken() {
 }
 const TOKEN = loadToken();
 
+function getLanAddresses() {
+  return Object.values(os.networkInterfaces()).flat()
+    .filter(item => item && !item.internal && (item.family === 'IPv4' || item.family === 'IPv6'))
+    .map(item => item.address.split('%')[0].toLowerCase());
+}
+const localAddresses = getLanAddresses();
+const allowedHosts = new Set([
+  'localhost', '127.0.0.1', '::1',
+  os.hostname().toLowerCase(),
+  os.hostname().toLowerCase() + '.local',
+  ...localAddresses
+]);
+function requestHost(req) {
+  const value = String(req.headers.host || '').trim().toLowerCase();
+  if (value.startsWith('[')) {
+    const end = value.indexOf(']');
+    return end > 0 ? value.slice(1, end) : '';
+  }
+  return value.split(':')[0];
+}
+function isTrustedRequestHost(req) {
+  return allowedHosts.has(requestHost(req));
+}
+function isTrustedOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === 'http:' &&
+      parsed.host.toLowerCase() === String(req.headers.host || '').toLowerCase();
+  } catch (_) {
+    return false;
+  }
+}
+
 function securityHeaders(contentType) {
   return {
     'Content-Type': contentType || 'application/json; charset=utf-8',
@@ -185,6 +220,9 @@ async function getFirmwarePreflight() {
 
 
 const server = http.createServer(async (req, res) => {
+  if (!isTrustedRequestHost(req)) return sendJson(res, 403, { error: 'Untrusted Host header' });
+  if (!isTrustedOrigin(req)) return sendJson(res, 403, { error: 'Cross-origin request rejected' });
+
   let url;
   try { url = new URL(req.url, 'http://127.0.0.1'); }
   catch (_) { return sendJson(res, 400, { error: 'Bad request URL' }); }
@@ -236,9 +274,7 @@ server.on('clientError', (_error, socket) => {
   if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
 });
 server.listen(PORT, '0.0.0.0', () => {
-  const addresses = Object.values(os.networkInterfaces()).flat()
-    .filter(item => item && item.family === 'IPv4' && !item.internal)
-    .map(item => item.address);
+  const addresses = localAddresses.filter(address => address.indexOf(':') === -1);
   console.log('X96 Slim local bridge listening on port ' + PORT);
   console.log('Open on the same Wi-Fi: http://<X96-LAN-IP>:' + PORT);
   console.log('LAN addresses: ' + (addresses.join(', ') || 'not detected'));
