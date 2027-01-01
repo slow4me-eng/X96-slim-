@@ -1,0 +1,62 @@
+name: Termux flasher build
+on:
+  push:
+    branches: [termux-flasher-lab]
+    paths:
+      - "termux-flasher/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: termux-flasher
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: termux-flasher-lab
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: rustfmt
+      - name: Format
+        run: cargo fmt --all
+      - name: Test
+        run: cargo test --verbose
+      - name: Host build
+        run: cargo build --release --verbose
+
+  android-arm64:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: termux-flasher
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: termux-flasher-lab
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: sdkmanager --install "ndk;27.2.12479018"
+      - name: Build native ARM64 Android binary
+        shell: bash
+        run: |
+          NDK="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+          TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android24-clang"
+          export AR_aarch64_linux_android="$TOOLCHAIN/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android24-clang"
+          cargo build --release --target aarch64-linux-android --verbose
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x96-amlogic-flash-aarch64-android
+          path: termux-flasher/target/aarch64-linux-android/release/x96-amlogic-flash
+          if-no-files-found: error
