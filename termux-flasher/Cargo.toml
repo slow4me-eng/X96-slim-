@@ -1,0 +1,10 @@
+[package]
+name = "x96-amlogic-flash"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+crc32fast = "1"
+rusb = { version = "0.9", features = ["vendored"] }
+sha1 = "0.10"
