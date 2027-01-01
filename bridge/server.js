@@ -17,6 +17,8 @@ const ROOT = path.resolve(__dirname, '..');
 const INDEX_FILE = path.join(ROOT, 'index.html');
 const TOKEN_FILE = path.join(os.homedir(), '.x96-slim-token');
 const EXPERIMENT_STATE_FILE = path.join(os.homedir(), '.x96-overdrive-experiments.json');
+const HOME_EXPERIMENT_STATE_FILE = path.join(os.homedir(), '.x96-overdrive-home-experiment.json');
+const PROJECTIVY_PACKAGE = 'com.spocky.projengmenu';
 const ANIMATION_SCALE_KEYS = ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'];
 let experimentBusy = false;
 const ADB_TARGET = String(process.env.X96_ADB_TARGET || '').trim();
@@ -108,6 +110,145 @@ async function writeAnimationScales(values) {
   }
   return { ok: errors.length === 0, errors, current: await readAnimationScales() };
 }
+
+function readHomeExperimentState() {
+  try {
+    const state = JSON.parse(fs.readFileSync(HOME_EXPERIMENT_STATE_FILE, 'utf8'));
+    if (!state || state.id !== 'projectivy-home' ||
+        typeof state.originalHome !== 'string' ||
+        !/^[A-Za-z0-9._]+\/[A-Za-z0-9._$]+$/.test(state.originalHome) ||
+        state.originalHome === state.targetHome) return null;
+    return state;
+  } catch (_) {
+    return null;
+  }
+}
+function saveHomeExperimentState(state) {
+  fs.writeFileSync(HOME_EXPERIMENT_STATE_FILE, JSON.stringify(state, null, 2) + '\n', { mode: 0o600 });
+  try { fs.chmodSync(HOME_EXPERIMENT_STATE_FILE, 0o600); } catch (_) {}
+}
+function removeHomeExperimentState() {
+  try { fs.unlinkSync(HOME_EXPERIMENT_STATE_FILE); } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+function parseActivityComponent(output) {
+  const lines = String(output || '').split('\n').map(line => line.trim()).filter(Boolean);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const match = lines[i].match(/^([A-Za-z0-9._]+\/[A-Za-z0-9._$]+)$/);
+    if (match) return match[1];
+  }
+  return '';
+}
+async function getHomeActivity() {
+  const result = await rootCommand('cmd package get-home-activity 2>&1', 8000);
+  const component = parseActivityComponent(result.output);
+  if (!result.ok || !component) {
+    return { ok: false, component: '', error: result.error || result.output || 'Current Home activity could not be identified.' };
+  }
+  return { ok: true, component, error: '' };
+}
+async function getProjectivyHomeActivity() {
+  const installed = await rootCommand('pm path ' + PROJECTIVY_PACKAGE, 8000);
+  if (!installed.ok || !installed.output.includes('package:')) {
+    return { installed: false, component: '', error: installed.error || 'Projectivy is not installed or is disabled.' };
+  }
+  const resolved = await rootCommand(
+    'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME -p ' + PROJECTIVY_PACKAGE + ' 2>&1',
+    8000
+  );
+  const component = parseActivityComponent(resolved.output);
+  if (!resolved.ok || !component || !component.startsWith(PROJECTIVY_PACKAGE + '/')) {
+    return { installed: true, component: '', error: resolved.error || resolved.output || 'Projectivy Home activity could not be resolved.' };
+  }
+  return { installed: true, component, error: '' };
+}
+async function getHomeExperimentStatus() {
+  const current = await getHomeActivity();
+  const projectivy = await getProjectivyHomeActivity();
+  const saved = readHomeExperimentState();
+  return {
+    currentHome: current.component,
+    currentHomeOk: current.ok,
+    projectivyInstalled: projectivy.installed,
+    projectivyHome: projectivy.component,
+    projectivyReady: Boolean(projectivy.component),
+    activeExperiment: saved ? {
+      id: saved.id,
+      appliedAt: saved.appliedAt,
+      originalHome: saved.originalHome,
+      targetHome: saved.targetHome
+    } : null,
+    rollbackAvailable: Boolean(saved),
+    errors: [current.error, projectivy.error].filter(Boolean)
+  };
+}
+async function applyProjectivyHomeExperiment() {
+  if (experimentBusy) return { ok: false, status: 409, error: 'Another experiment is already running.' };
+  if (readHomeExperimentState()) return { ok: false, status: 409, error: 'A launcher experiment is already active. Restore the original Home activity first.' };
+  experimentBusy = true;
+  try {
+    const current = await getHomeActivity();
+    if (!current.ok) return { ok: false, status: 500, error: 'Could not identify the current Home activity: ' + current.error };
+    const projectivy = await getProjectivyHomeActivity();
+    if (!projectivy.component) return { ok: false, status: 409, error: 'Projectivy is not ready to become Home: ' + projectivy.error };
+    if (current.component === projectivy.component) return { ok: false, status: 409, error: 'Projectivy is already the active Home activity.' };
+    const state = {
+      id: 'projectivy-home',
+      appliedAt: new Date().toISOString(),
+      originalHome: current.component,
+      targetHome: projectivy.component
+    };
+    saveHomeExperimentState(state);
+    const changed = await rootCommand('cmd package set-home-activity ' + state.targetHome, 10000);
+    const verified = await getHomeActivity();
+    if (!changed.ok || !verified.ok || verified.component !== state.targetHome) {
+      const rollback = await rootCommand('cmd package set-home-activity ' + state.originalHome, 10000);
+      const rollbackVerified = await getHomeActivity();
+      const restored = rollback.ok && rollbackVerified.ok && rollbackVerified.component === state.originalHome;
+      if (restored) removeHomeExperimentState();
+      return {
+        ok: false,
+        status: 500,
+        error: restored
+          ? 'Projectivy could not be verified as Home; the original launcher was restored.'
+          : 'Projectivy could not be verified and automatic rollback was incomplete. Use Restore original Home; saved rollback data was retained.',
+        rollbackAvailable: !restored,
+        details: [changed.error, verified.error, rollback.error, rollbackVerified.error].filter(Boolean)
+      };
+    }
+    return { ok: true, experiment: state.id, before: state.originalHome, after: verified.component, rollbackAvailable: true };
+  } catch (error) {
+    return { ok: false, status: 500, error: error.message || String(error) };
+  } finally {
+    experimentBusy = false;
+  }
+}
+async function restoreProjectivyHomeExperiment() {
+  if (experimentBusy) return { ok: false, status: 409, error: 'Another experiment is already running.' };
+  const state = readHomeExperimentState();
+  if (!state) return { ok: false, status: 409, error: 'No saved original Home activity is available.' };
+  experimentBusy = true;
+  try {
+    const restored = await rootCommand('cmd package set-home-activity ' + state.originalHome, 10000);
+    const verified = await getHomeActivity();
+    if (!restored.ok || !verified.ok || verified.component !== state.originalHome) {
+      return {
+        ok: false,
+        status: 500,
+        error: 'Original Home could not be verified. The saved rollback data remains available.',
+        details: [restored.error, verified.error].filter(Boolean)
+      };
+    }
+    removeHomeExperimentState();
+    return { ok: true, experiment: state.id, restored: verified.component, rollbackAvailable: false };
+  } catch (error) {
+    return { ok: false, status: 500, error: error.message || String(error) };
+  } finally {
+    experimentBusy = false;
+  }
+}
+
 async function getExperimentStatus() {
   const current = await readAnimationScales();
   const saved = readExperimentState();
@@ -122,6 +263,7 @@ async function getExperimentStatus() {
       profileValue: saved.profileValue
     } : null,
     rollbackAvailable: Boolean(saved),
+    homeExperiment: await getHomeExperimentStatus(),
     catalog: [{
       id: 'animations-half',
       label: 'Half-speed interface motion',
@@ -583,7 +725,7 @@ const server = http.createServer(async (req, res) => {
   const launchMatch = url.pathname.match(/^\/api\/launch\/([a-z-]+)$/);
   const launchId = launchMatch ? launchMatch[1] : '';
   const isLaunchRoute = Boolean(launchId && Object.prototype.hasOwnProperty.call(launchPackages, launchId));
-  const experimentMatch = url.pathname.match(/^\/api\/experiments\/(animations-half|animations-restore)$/);
+  const experimentMatch = url.pathname.match(/^\/api\/experiments\/(animations-half|animations-restore|projectivy-home|home-restore)$/);
   const experimentId = experimentMatch ? experimentMatch[1] : '';
   const isExperimentRoute = Boolean(experimentId);
 
@@ -638,9 +780,13 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, performance: await getPerformanceSample() });
     }
     if (isExperimentRoute) {
-      const result = experimentId === 'animations-half'
-        ? await applyAnimationExperiment()
-        : await restoreAnimationExperiment();
+      const actions = {
+        'animations-half': applyAnimationExperiment,
+        'animations-restore': restoreAnimationExperiment,
+        'projectivy-home': applyProjectivyHomeExperiment,
+        'home-restore': restoreProjectivyHomeExperiment
+      };
+      const result = await actions[experimentId]();
       return sendJson(res, result.ok ? 200 : (result.status || 500), result);
     }
     if (isRemoteRoute) {
