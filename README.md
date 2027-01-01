@@ -35,7 +35,7 @@ The local bridge uses fixed, allowlisted read-only commands through Magisk su. T
 - The pairing token is 256-bit random data and is saved at ~/.x96-slim-token outside the served project directory with restrictive file permissions.
 - Only / and /index.html are served. Bridge source, hidden files and token files are not web-accessible.
 - API access requires X-X96-Token; token comparison uses a constant-time comparison.
-- No CORS access is enabled. The dashboard and API must be opened from the same local origin.
+- No CORS access is enabled. Host and Origin checks reject untrusted hostnames and cross-origin browser requests (including common DNS-rebinding patterns). The dashboard and API must be opened from the same local origin.
 - The local HTTP link is not encrypted. Use only a trusted private Wi-Fi network; never use public Wi-Fi for pairing.
 
 ## Install on the X96 (not done yet)
