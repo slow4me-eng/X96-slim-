@@ -132,10 +132,22 @@ function execFilePromise(executable, args, timeoutMs) {
 async function ensureAdbConnection() {
   if (!ADB_TARGET) return;
   await execFilePromise('adb', ['connect', ADB_TARGET], 12000);
-  const state = await execFilePromise('adb', ['-s', ADB_TARGET, 'get-state'], 8000);
-  if (state !== 'device') throw new Error('ADB target did not reach device state: ' + state);
-  console.log('ADB connected to X96 at ' + ADB_TARGET + '.');
-  console.log('If the X96 displays an RSA debugging prompt, approve this P30 connection on the TV.');
+  let lastState = 'waiting for authorization';
+  for (let attempt = 0; attempt < 20; attempt++) {
+    try {
+      const state = await execFilePromise('adb', ['-s', ADB_TARGET, 'get-state'], 8000);
+      if (state === 'device') {
+        console.log('ADB connected to X96 at ' + ADB_TARGET + '.');
+        return;
+      }
+      lastState = state || 'no state returned';
+    } catch (error) {
+      lastState = error.message;
+    }
+    if (attempt === 0) console.log('Waiting for the X96 ADB authorization prompt. Approve this P30 on the TV if prompted.');
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  throw new Error('ADB did not become ready after 40 seconds: ' + lastState);
 }
 async function getProperties() {
   const keys = [
