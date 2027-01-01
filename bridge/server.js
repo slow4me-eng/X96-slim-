@@ -104,7 +104,7 @@ function shellQuote(value) {
   return "'" + String(value).replace(/'/g, "'\\''") + "'";
 }
 function rootCommand(command, timeoutMs) {
-  return new Promise(resolve => {
+  const run = () => new Promise(resolve => {
     const executable = ADB_TARGET ? 'adb' : 'su';
     const args = ADB_TARGET
       ? ['-s', ADB_TARGET, 'shell', 'su -c ' + shellQuote(command)]
@@ -119,6 +119,19 @@ function rootCommand(command, timeoutMs) {
       error: error ? String(stderr || error.message || 'Command failed').trim() : ''
     }));
   });
+
+  return (async () => {
+    let result = await run();
+    if (ADB_TARGET && !result.ok && /offline|no devices|device.*not found|transport|connection|closed|unable to connect/i.test(result.error)) {
+      try {
+        await execFilePromise('adb', ['connect', ADB_TARGET], 8000);
+        result = await run();
+      } catch (_) {
+        // Preserve the original diagnostic failure if reconnect also fails.
+      }
+    }
+    return result;
+  })();
 }
 function execFilePromise(executable, args, timeoutMs) {
   return new Promise((resolve, reject) => {
