@@ -56,8 +56,9 @@
 </section>
 <section class="section">
   <div class="sectionhead"><h3>Diagnostics</h3><span class="muted">Read-only · live after pairing</span></div>
-  <div class="card"><div class="actions"><button class="btn secondary" onclick="loadDiagnostics()" id="diagButton" disabled>Refresh diagnostics</button><button class="btn secondary" onclick="loadApps()" id="appsButton" disabled>List installed apps</button><button class="btn secondary" onclick="exportBaseline()" id="exportButton" disabled>Save baseline JSON</button></div>
+  <div class="card"><div class="actions"><button class="btn secondary" onclick="loadDiagnostics()" id="diagButton" disabled>Refresh diagnostics</button><button class="btn secondary" onclick="loadApps()" id="appsButton" disabled>List installed apps</button><button class="btn secondary" onclick="loadPlaybackChecks()" id="playbackButton" disabled>Inspect YouTube path</button><button class="btn secondary" onclick="exportBaseline()" id="exportButton" disabled>Save baseline JSON</button></div>
     <div id="diagOutput" class="console" style="margin-top:12px">Pair the X96 to retrieve memory, storage, thermal and uptime readings.</div>
+    <div id="playbackOutput" class="console" style="margin-top:12px">YouTube version, Play Services, home activity and hardware codec checks will appear here.</div>
   </div>
 </section>
 <section class="section hidden" id="appsSection">
@@ -68,6 +69,14 @@
     <div class="metriclabel" style="margin-top:16px">All installed package names</div>
     <input class="filter" id="appFilter" placeholder="Filter package names…" oninput="filterApps()" autocomplete="off" style="margin-top:10px">
     <div class="app-list" id="appList"></div>
+  </div>
+</section>
+<section class="section">
+  <div class="sectionhead"><h3>Firmware identity preflight</h3><span class="tag">Read-only · no flashing</span></div>
+  <div class="card">
+    <p class="muted">Collect the board fingerprint, device-tree model and named partition map before comparing firmware. This check does not back up, unlock, write or flash anything.</p>
+    <div class="actions"><button class="btn secondary" onclick="loadFirmwarePreflight()" id="firmwareButton" disabled>Inspect board & partition map</button></div>
+    <div id="firmwareOutput" class="console" style="margin-top:12px">Run this only after pairing to collect exact board identifiers from the X96.</div>
   </div>
 </section>
 <section class="section">
@@ -118,6 +127,8 @@ function setConnection(connected, message, kind) {
   $('refreshHero').disabled = !connected;
   $('diagButton').disabled = !connected;
   $('appsButton').disabled = !connected;
+  $('playbackButton').disabled = !connected;
+  $('firmwareButton').disabled = !connected;
   $('exportButton').disabled = !connected;
   $('pairResult').textContent = message;
   $('pairResult').className = 'notice' + (kind ? ' ' + kind : '');
@@ -152,6 +163,14 @@ async function connectBridge() {
     $('platformValue').textContent = device['ro.board.platform'] || 'Unknown';
     $('abiValue').textContent = device['ro.product.cpu.abi'] || device['ro.hardware'] || 'ABI unavailable';
     $('profileLabel').textContent = 'Live device values';
+    $('firmwareOutput').textContent = [
+      'MODEL: ' + (device['ro.product.model'] || 'not reported'),
+      'DEVICE: ' + (device['ro.product.device'] || 'not reported'),
+      'BOARD: ' + (device['ro.product.board'] || 'not reported'),
+      'BOOT HARDWARE: ' + (device['ro.boot.hardware'] || 'not reported'),
+      'BOOTLOADER: ' + (device['ro.bootloader'] || 'not reported'),
+      'BUILD FINGERPRINT: ' + (device['ro.build.fingerprint'] || 'not reported')
+    ].join('\n');
     $('rootValue').textContent = result.rootCommandOk ? 'Available' : 'Check';
     $('rootValue').style.color = result.rootCommandOk ? 'var(--green)' : 'var(--amber)';
     setConnection(true, 'Device paired. Live read-only access is working.', 'good');
@@ -284,6 +303,56 @@ function filterApps() {
     empty.className = 'muted';
     empty.textContent = 'No matching packages.';
     list.appendChild(empty);
+  }
+}
+async function loadPlaybackChecks() {
+  try {
+    const result = await api('/api/playback');
+    const p = result.playback || {};
+    $('playbackOutput').textContent = [
+      'YOUTUBE FOR ANDROID TV',
+      p.youtubeTvVersion || 'Version not reported / package not found',
+      '',
+      'GOOGLE PLAY SERVICES',
+      p.googlePlayServicesVersion || 'Version not reported / package not found',
+      '',
+      'DEFAULT HOME ACTIVITY',
+      p.defaultHomeActivity || 'No HOME activity reported',
+      '',
+      'VIDEO CODEC CONFIGURATION',
+      p.codecInventory || 'No readable media_codecs XML found'
+    ].join('\n');
+    log('[playback] Collected app version, home activity and read-only codec declarations.');
+  } catch (error) {
+    $('playbackOutput').textContent = 'Playback check failed: ' + error.message;
+    log('[playback] ' + error.message);
+  }
+}
+async function loadFirmwarePreflight() {
+  try {
+    const result = await api('/api/firmware-preflight');
+    const p = result.preflight || {};
+    const d = p.device || {};
+    $('firmwareOutput').textContent = [
+      'DEVICE TREE MODEL',
+      p.deviceTreeModel || 'Not exposed by this firmware',
+      '',
+      'BUILD / BOARD IDENTIFIERS',
+      'Product: ' + (d['ro.product.model'] || 'unknown'),
+      'Device: ' + (d['ro.product.device'] || 'unknown'),
+      'Board: ' + (d['ro.product.board'] || 'unknown'),
+      'Platform: ' + (d['ro.board.platform'] || 'unknown'),
+      'Boot hardware: ' + (d['ro.boot.hardware'] || 'unknown'),
+      'Bootloader: ' + (d['ro.bootloader'] || 'unknown'),
+      'Fingerprint: ' + (d['ro.build.fingerprint'] || 'unknown'),
+      '',
+      'NAMED PARTITIONS (READ-ONLY)',
+      p.partitionMap || 'Partition map unavailable'
+    ].join('\n');
+    log('[firmware] Read-only board and partition preflight completed. No partition was changed.');
+  } catch (error) {
+    $('firmwareOutput').textContent = 'Firmware preflight failed: ' + error.message;
+    log('[firmware] ' + error.message);
   }
 }
 async function exportBaseline() {
