@@ -54,7 +54,7 @@ fn parts_or_default(args: &[String]) -> Result<Vec<String>> {
         bail!("use --part=super (only super is enabled in this lab build)");
     }
     let parts = if parts.is_empty() { vec!["super".to_string()] } else { parts };
-    if parts != ["super"] {
+    if parts.len() != 1 || parts[0] != "super" {
         bail!("this lab build only permits writing the super partition");
     }
     Ok(parts)
