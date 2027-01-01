@@ -30,10 +30,7 @@ function send(res, status, data) {
   res.writeHead(status, headers);
   res.end(JSON.stringify(data));
 }
-function command(file, args = [], timeout = 5000) {
-  return new Promise(resolve => execFile(file, args, { timeout, maxBuffer: 1024 * 1024 }, (err, stdout, stderr) =>
-    resolve({ ok: !err, output: String(stdout || '').trim(), error: err ? String(stderr || err.message).trim() : '' })));
-}
+function commandLine(line, timeout = 5000) {\n  return new Promise(resolve => execFile('su', ['-c', line], { timeout, maxBuffer: 1024 * 1024 }, (err, stdout, stderr) => resolve({ ok: !err, output: String(stdout || '').trim(), error: err ? String(stderr || err.message).trim() : '' })));\n}
 function getprop(name) {
   return command('getprop', [name]).then(x => x.output);
 }
@@ -56,7 +53,7 @@ async function apps() {
 }
 const server = http.createServer(async (req,res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, headers); return res.end(); }
-  const url = new URL(req.url, 'http://localhost');
+  const url = new URL(req.url, 'http://localhost');\n  if (req.method === 'GET' && !url.pathname.startsWith('/api/') && url.pathname !== '/health') { const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1)); const target = path.resolve(WEB_ROOT, rel); if (!target.startsWith(WEB_ROOT + path.sep)) return send(res,403,{error:'Forbidden'}); fs.readFile(target,(err,data)=>{ if(err){res.writeHead(404);return res.end('Not found');} const ext=path.extname(target); const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json'}; res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream','Cache-Control':'no-store'});res.end(data); }); return; }
   if (url.pathname === '/health' && req.method === 'GET') return send(res,200,{ok:true,name:'X96 Slim local bridge',version:1});
   if (!allow.has(url.pathname)) return send(res,404,{error:'Not found'});
   if (req.headers['x-x96-token'] !== token) return send(res,401,{error:'Pairing token required'});
