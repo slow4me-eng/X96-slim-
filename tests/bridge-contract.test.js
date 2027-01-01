@@ -17,6 +17,11 @@ assert.match(server, /function isPrivateIPv4\(address\)/, 'only private IPv4 LAN
 assert.doesNotMatch(server, /endsWith\(['"]\.local['"]\)/, 'do not trust arbitrary local hostnames');
 assert.match(server, /\/api\/firmware-preflight/, 'read-only firmware preflight endpoint should exist');
 assert.match(server, /\/api\/playback/, 'read-only playback endpoint should exist');
+assert.match(server, /\/api\/launch\//, 'allowlisted app launch endpoint should exist');
+assert.match(server, /youtube: 'com\.google\.android\.youtube\.tv'/, 'YouTube launch must map to a fixed package');
+assert.match(server, /projectivy: 'com\.spocky\.projengmenu'/, 'Projectivy launch must map to a fixed package');
+assert.match(server, /monkey -p ' \+ packageName \+ ' 1/, 'app launch command must use the allowlisted package map');
+assert.match(server, /Request body not accepted/, 'launch endpoint must reject request bodies');
 assert.doesNotMatch(server, /Access-Control-Allow-Origin/i, 'bridge must not enable cross-origin access');
 assert.doesNotMatch(server, /req\.on\(['"]data['"]/, 'server must not accept arbitrary request bodies');
 assert.match(html, /X-X96-Token/, 'dashboard must send the pairing token in a request header');
