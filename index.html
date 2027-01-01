@@ -56,7 +56,9 @@
         <li>Copy the pairing token from Termux, then open the LAN address printed there in iPhone Safari on the same Wi-Fi.</li>
       </ol>
       <div class="metriclabel">One-line install and start command</div>
-      <div class="console" style="margin-top:7px">pkg update -y && pkg install -y nodejs git && git clone https://github.com/slow4me-eng/X96-slim-.git ~/x96-slim && cd ~/x96-slim && node bridge/server.js</div>
+      <div class="console" style="margin-top:7px">pkg update -y &amp;&amp; pkg install -y nodejs git &amp;&amp; if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" &amp;&amp; git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" &amp;&amp; cd "$HOME/x96-slim"; fi &amp;&amp; node bridge/server.js</div>
+      <div class="metriclabel" style="margin-top:12px">Update an existing installation</div>
+      <div class="console" style="margin-top:7px">cd ~/x96-slim &amp;&amp; git pull --ff-only &amp;&amp; node bridge/server.js</div>
       <div class="muted" style="margin-top:7px">Optional auto-start after reboot uses Termux:Boot from the same signing source. Manual start is best for the first test.</div>
     </div>
     <div class="metriclabel">Dashboard origin</div><div class="metric" id="originValue" style="font-size:15px">Loading…</div>
