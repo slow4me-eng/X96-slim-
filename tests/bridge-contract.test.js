@@ -26,6 +26,9 @@ assert.match(server, /EXPERIMENT_STATE_FILE/, 'rollback state must persist outsi
 assert.match(server, /\/api\/experiments/, 'authenticated experiment status endpoint must exist');
 assert.match(server, /async function getPerformanceSample\(\)/, 'read-only CPU performance sample must be implemented');
 assert.match(server, /\/api\/performance-sample/, 'performance sample API route must exist');
+assert.match(server, /projectivy-home\|home-restore/, 'Projectivy experiment routes must be fixed and explicitly allowlisted');
+assert.match(server, /pm path ' \+ PROJECTIVY_PACKAGE/, 'Projectivy must be confirmed installed before changing Home');
+assert.match(server, /verified\.component !== state\.targetHome/, 'launcher change must be verified before reporting success');
 assert.match(server, /sleep 1/, 'CPU sample must measure an interval rather than a single instant');
 assert.match(server, /device\.\*not found\|transport\|connection/, 'ADB should detect common transient transport failures');
 assert.match(server, /execFilePromise\('adb', \['connect', ADB_TARGET\], 8000\)/, 'ADB transport recovery should reconnect once before retrying the command');
