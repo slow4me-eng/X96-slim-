@@ -11,6 +11,8 @@ assert.match(server, /crypto\.timingSafeEqual/, 'token checks should use constan
 assert.match(server, /url\.pathname === '\/' \|\| url\.pathname === '\/index\.html'/, 'only the dashboard entry point should be served');
 assert.match(server, /if \(!isAuthorized\(req\)\)/, 'API routes must require authentication');
 assert.match(server, /rootCommand\('id -u'\)/, 'live root status must verify the effective UID');
+assert.match(server, /device\.\*not found\|transport\|connection/, 'ADB should detect common transient transport failures');
+assert.match(server, /execFilePromise\('adb', \['connect', ADB_TARGET\], 8000\)/, 'ADB transport recovery should reconnect once before retrying the command');
 assert.match(server, /for \(const \[command, timeout\] of \[/, 'system diagnostics should execute rooted commands sequentially');
 assert.match(server, /for \(const command of \[/, 'network diagnostics should execute rooted commands sequentially');
 assert.doesNotMatch(server.slice(server.indexOf('async function getPlaybackChecks'), server.indexOf('async function getNetworkDiagnostics')), /Promise\.all\(/, 'playback diagnostics must not launch many root shells at once');
