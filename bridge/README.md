@@ -32,6 +32,8 @@ Paste the pairing token into the dashboard and tap Pair & load device. The page 
 - GET /api/overview - Android build, board platform, ABI and hardware properties
 - GET /api/diagnostics - memory, /data storage, uptime, CPU identification and readable thermal sensors
 - GET /api/apps - installed package names plus presence checks for YouTube TV, Projectivy Launcher, Kodi and Chrome
+- GET /api/playback - YouTube and Play Services version strings, default HOME activity and codec XML names
+- GET /api/firmware-preflight - read-only build/device properties, device-tree model and named block partitions
 
 GET /health is an unauthenticated liveness check and reveals no token or device details.
 
