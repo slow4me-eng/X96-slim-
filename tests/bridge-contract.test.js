@@ -10,6 +10,8 @@ assert.match(server, /path\.join\(os\.homedir\(\), '\.x96-slim-token'\)/, 'pairi
 assert.match(server, /crypto\.timingSafeEqual/, 'token checks should use constant-time comparison');
 assert.match(server, /url\.pathname === '\/' \|\| url\.pathname === '\/index\.html'/, 'only the dashboard entry point should be served');
 assert.match(server, /if \(!isAuthorized\(req\)\)/, 'API routes must require authentication');
+assert.match(server, /rootCommand\('id -u'\)/, 'live root status must verify the effective UID');
+assert.match(server, /rootVerified: rootIdentity\.ok && rootIdentity\.output\.trim\(\) === '0'/, 'root must only be reported when UID is exactly zero');
 assert.match(server, /function isTrustedRequestHost\(req\)/, 'Host header must be checked against local addresses');
 assert.match(server, /function isTrustedOrigin\(req\)/, 'cross-origin browser requests must be rejected');
 assert.match(server, /Untrusted Host header/, 'DNS-rebinding hostnames must not be trusted');
