@@ -100,11 +100,14 @@ function isAuthorized(req) {
   const expected = Buffer.from(TOKEN, 'utf8');
   return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
 }
+function shellQuote(value) {
+  return "'" + String(value).replace(/'/g, "'\\''") + "'";
+}
 function rootCommand(command, timeoutMs) {
   return new Promise(resolve => {
     const executable = ADB_TARGET ? 'adb' : 'su';
     const args = ADB_TARGET
-      ? ['-s', ADB_TARGET, 'shell', 'su', '-c', command]
+      ? ['-s', ADB_TARGET, 'shell', 'su -c ' + shellQuote(command)]
       : ['-c', command];
     execFile(executable, args, {
       timeout: timeoutMs || 7000,
