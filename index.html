@@ -293,8 +293,24 @@ async function loadApps() {
     (apps.tracked || []).forEach(item => {
       const row = document.createElement('div');
       row.className = 'app-row';
-      row.textContent = item.label + ' · ' + (item.installed ? 'INSTALLED' : 'NOT DETECTED') + ' · ' + item.packageName;
+      row.style.display = 'flex';
+      row.style.alignItems = 'center';
+      row.style.justifyContent = 'space-between';
+      row.style.gap = '10px';
       row.style.borderColor = item.installed ? '#315c4b' : '#65502e';
+      const label = document.createElement('span');
+      const status = item.legacy && item.installed ? 'FOUND · VERIFY SOURCE' : (item.installed ? 'INSTALLED' : 'NOT DETECTED');
+      label.textContent = item.label + ' · ' + status;
+      row.appendChild(label);
+      if (item.launchable) {
+        const launch = document.createElement('button');
+        launch.className = 'btn secondary';
+        launch.textContent = 'Open';
+        launch.style.minHeight = '36px';
+        launch.style.padding = '6px 10px';
+        launch.addEventListener('click', () => launchApp(item.id, launch));
+        row.appendChild(launch);
+      }
       checks.appendChild(row);
     });
     $('appsSection').classList.remove('hidden');
