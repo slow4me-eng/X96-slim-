@@ -293,7 +293,7 @@ const server = http.createServer(async (req, res) => {
     'smarttube-beta': 'org.smarttube.beta',
     'smarttube-fdroid': 'org.smarttube.fdroid'
   };
-  const launchMatch = url.pathname.match(/^\/api\/launch\/([a-z]+)$/);
+  const launchMatch = url.pathname.match(/^\/api\/launch\/([a-z-]+)$/);
   const launchId = launchMatch ? launchMatch[1] : '';
   const isLaunchRoute = Boolean(launchId && Object.prototype.hasOwnProperty.call(launchPackages, launchId));
 
