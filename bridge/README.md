@@ -37,11 +37,11 @@ Paste the pairing token into the dashboard and tap Pair & load device. The page 
 
 ## Optional start after reboot
 
-Install Termux:Boot from the same signing source as Termux and open the add-on once. Then run this in Termux:
+For the recommended P30-hosted mode, install Termux:Boot from the same signing source as Termux on the P30 and open the add-on once. Then run this in P30 Termux:
 
 mkdir -p ~/.termux/boot && cp ~/x96-slim/bridge/termux-boot/start-x96-bridge ~/.termux/boot/start-x96-bridge && chmod +x ~/.termux/boot/start-x96-bridge
 
-The boot script runs the Node bridge and appends its output to ~/.x96-slim-bridge.log. First confirm that a manual start works. Termux:Boot only runs scripts on device boot; it does not restart them whenever Termux is manually reopened. You can manually stop the server with Ctrl+C in the running Termux session.
+The boot script repeatedly checks the X96 ADB target (default 192.168.1.5:5555), waits until the X96 is reachable, then starts the bridge with X96_ADB_TARGET set. It appends output to ~/.x96-slim-bridge.log. First confirm a manual start works. Termux:Boot only runs scripts on device boot; it does not restart them whenever Termux is manually reopened. You can manually stop the server with Ctrl+C in the running Termux session. If the X96 IP/port changes, edit the boot script's X96_ADB_TARGET default.
 
 ## Available authenticated endpoints
 
