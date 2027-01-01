@@ -14,7 +14,7 @@ assert.match(server, /rootCommand\('id -u'\)/, 'live root status must verify the
 assert.match(server, /function shellQuote\(value\)/, 'ADB shell commands must be quoted as one remote argument');
 assert.match(server, /'shell', 'su -c ' \+ shellQuote\(command\)/, 'ADB must pass the complete command as one su -c argument');
 assert.match(server, /X96_ADB_TARGET/, 'the bridge must support running from the P30 over ADB');
-assert.match(server, /'shell', 'su', '-c', command/, 'P30 mode must execute fixed commands on the remote X96 through ADB');
+assert.match(server, /'shell', 'su -c ' \+ shellQuote\(command\)/, 'P30 mode must execute fixed commands on the remote X96 through ADB');
 assert.match(server, /function ensureAdbConnection\(\)/, 'P30 mode must verify the ADB connection before serving');
 assert.match(server, /attempt < 20/, 'P30 mode must allow time for first-time ADB authorization');
 assert.match(server, /X96_ADB_TARGET/, 'the bridge must support running from the P30 over ADB');
