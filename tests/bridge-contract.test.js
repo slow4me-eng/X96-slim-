@@ -14,6 +14,11 @@ assert.match(server, /rootCommand\('id -u'\)/, 'live root status must verify the
 assert.match(server, /const ANIMATION_SCALE_KEYS = \['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'\]/, 'experiments must use only the three fixed Android UI animation settings');
 assert.match(server, /function applyAnimationExperiment\(\)/, 'reversible animation experiment must be implemented');
 assert.match(server, /function restoreAnimationExperiment\(\)/, 'animation experiment must have a rollback action');
+assert.match(server, /async function applyProjectivyHomeExperiment\(\)/, 'Projectivy Home experiment must be implemented');
+assert.match(server, /async function restoreProjectivyHomeExperiment\(\)/, 'Projectivy Home experiment must have a rollback action');
+assert.match(server, /HOME_EXPERIMENT_STATE_FILE/, 'launcher rollback state must be stored outside the served web directory');
+assert.match(server, /cmd package set-home-activity /, 'launcher switch must use the fixed Android Home activity command');
+assert.match(server, /PROJECTIVY_PACKAGE = 'com\\.spocky\\.projengmenu'/, 'launcher switch must use the fixed Projectivy package');
 assert.match(server, /settings get global /, 'experiment must capture original settings before changing them');
 assert.match(server, /settings put global /, 'experiment must apply only fixed validated animation scale values');
 assert.match(server, /settings delete global /, 'experiment must restore previously unset animation keys');
@@ -110,5 +115,8 @@ assert.match(html, /setInterval\(\(\) =>/, 'optional live refresh should run whi
 assert.match(html, /Export AI lab report/, 'dashboard should expose an AI handoff report');
 assert.match(html, /Run performance sample/, 'dashboard should expose a read-only CPU performance sampler');
 assert.match(html, /async function runPerformanceSample\(/, 'performance sampler should be wired to the dashboard');
+assert.match(html, /Try Projectivy Home/, 'dashboard should expose the reversible Projectivy launcher test');
+assert.match(html, /async function applyProjectivyHome\(/, 'dashboard should wire the Projectivy experiment');
+assert.match(html, /async function restoreOriginalHome\(/, 'dashboard should wire the Home restore action');
 
 console.log('X96 bridge security and dashboard contract checks passed.');
