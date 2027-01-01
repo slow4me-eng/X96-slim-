@@ -36,5 +36,8 @@ assert.doesNotMatch(server, /req\.on\(['"]data['"]/, 'server must not accept arb
 assert.match(html, /X-X96-Token/, 'dashboard must send the pairing token in a request header');
 assert.match(html, /sessionStorage\.setItem\('x96-slim-token'/, 'token should be stored only for the current tab session');
 assert.match(html, /async function exportBaseline\(/, 'baseline export control should be functional');
+assert.match(html, /if \(item\.launchable\)/, 'only installed allowlisted apps should display launch controls');
+assert.match(html, /FOUND · VERIFY SOURCE/, 'legacy SmartTube app must be flagged for source verification');
+assert.match(html, /async function launchApp\(appId, button\)/, 'dashboard must have a user-triggered launch handler');
 
 console.log('X96 bridge security and dashboard contract checks passed.');
