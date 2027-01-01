@@ -166,7 +166,8 @@ async function getProperties() {
     'ro.boot.hardware',
     'ro.bootloader'
   ];
-  const entries = await Promise.all(keys.map(async key => [key, await rootCommand('getprop ' + key)]));
+  const entries = [];
+  for (const key of keys) entries.push([key, await rootCommand('getprop ' + key)]);
   const rootIdentity = await rootCommand('id -u');
   const device = {};
   const errors = [];
@@ -188,14 +189,15 @@ function numberFrom(text, pattern) {
   return match ? Number(match[1]) : null;
 }
 async function getDiagnostics() {
-  const commands = await Promise.all([
-    rootCommand('cat /proc/meminfo'),
-    rootCommand('df -k /data'),
-    rootCommand('cat /proc/uptime'),
-    rootCommand('cat /proc/cpuinfo'),
-    rootCommand('for f in /sys/class/thermal/thermal_zone*/temp; do if [ -r "$f" ]; then printf "%s=" "$f"; cat "$f"; fi; done'),
-    rootCommand('dumpsys cpuinfo | head -n 20', 10000)
-  ]);
+  const commands = [];
+  for (const [command, timeout] of [
+    ['cat /proc/meminfo', 7000],
+    ['df -k /data', 7000],
+    ['cat /proc/uptime', 7000],
+    ['cat /proc/cpuinfo', 7000],
+    ['for f in /sys/class/thermal/thermal_zone*/temp; do if [ -r "$f" ]; then printf "%s=" "$f"; cat "$f"; fi; done', 7000],
+    ['dumpsys cpuinfo | head -n 20', 10000]
+  ]) commands.push(await rootCommand(command, timeout));
   const [mem, disk, uptime, cpu, thermal, cpuProcesses] = commands;
   const totalKb = numberFrom(mem.output, /^MemTotal:\s+(\d+)/m);
   const freeKb = numberFrom(mem.output, /^MemFree:\s+(\d+)/m);
@@ -232,10 +234,8 @@ async function getDiagnostics() {
   };
 }
 async function getApps() {
-  const [result, disabledResult] = await Promise.all([
-    rootCommand('pm list packages', 10000),
-    rootCommand('pm list packages -d', 10000)
-  ]);
+  const result = await rootCommand('pm list packages', 10000);
+  const disabledResult = await rootCommand('pm list packages -d', 10000);
   const packages = result.output.split('\n')
     .map(line => line.replace(/^package:/, '').trim())
     .filter(Boolean)
@@ -271,19 +271,20 @@ async function getApps() {
 }
 
 async function getPlaybackChecks() {
-  const commands = await Promise.all([
-    rootCommand('dumpsys package com.google.android.youtube.tv | grep -m1 "versionName=" || true', 10000),
-    rootCommand('dumpsys package com.google.android.gms | grep -m1 "versionName=" || true', 10000),
-    rootCommand('cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>&1', 10000),
-    rootCommand('for f in /vendor/etc/media_codecs.xml /vendor/etc/media_codecs_c2.xml /system/etc/media_codecs.xml /system/vendor/etc/media_codecs.xml /odm/etc/media_codecs.xml; do if [ -r "$f" ]; then echo "FILE=$f"; grep -Eo \'name="[^"]+"\' "$f" | head -n 100; fi; done', 12000),
-    rootCommand('dumpsys package org.smarttube.stable | grep -m1 "versionName=" || true', 10000),
-    rootCommand('dumpsys package org.smarttube.beta | grep -m1 "versionName=" || true', 10000),
-    rootCommand('dumpsys package org.smarttube.fdroid | grep -m1 "versionName=" || true', 10000),
-    rootCommand('dumpsys package com.teamsmart.videomanager.tv | grep -m1 "versionName=" || true', 10000),
-    rootCommand('dumpsys package com.spocky.projengmenu | grep -m1 "versionName=" || true', 10000),
-    rootCommand('dumpsys package org.xbmc.kodi | grep -m1 "versionName=" || true', 10000),
-    rootCommand('dumpsys package com.android.chrome | grep -m1 "versionName=" || true', 10000)
-  ]);
+  const commands = [];
+  for (const [command, timeout] of [
+    ['dumpsys package com.google.android.youtube.tv | grep -m1 "versionName=" || true', 10000],
+    ['dumpsys package com.google.android.gms | grep -m1 "versionName=" || true', 10000],
+    ['cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>&1', 10000],
+    ['for f in /vendor/etc/media_codecs.xml /vendor/etc/media_codecs_c2.xml /system/etc/media_codecs.xml /system/vendor/etc/media_codecs.xml /odm/etc/media_codecs.xml; do if [ -r "$f" ]; then echo "FILE=$f"; grep -Eo \'name="[^"]+"\' "$f" | head -n 100; fi; done', 12000],
+    ['dumpsys package org.smarttube.stable | grep -m1 "versionName=" || true', 10000],
+    ['dumpsys package org.smarttube.beta | grep -m1 "versionName=" || true', 10000],
+    ['dumpsys package org.smarttube.fdroid | grep -m1 "versionName=" || true', 10000],
+    ['dumpsys package com.teamsmart.videomanager.tv | grep -m1 "versionName=" || true', 10000],
+    ['dumpsys package com.spocky.projengmenu | grep -m1 "versionName=" || true', 10000],
+    ['dumpsys package org.xbmc.kodi | grep -m1 "versionName=" || true', 10000],
+    ['dumpsys package com.android.chrome | grep -m1 "versionName=" || true', 10000]
+  ]) commands.push(await rootCommand(command, timeout));
   const codecLines = commands[3].output.split('\n').filter(Boolean);
   const decoderDeclared = expression => codecLines.some(line => /decoder/i.test(line) && expression.test(line));
   return {
@@ -310,13 +311,14 @@ async function getPlaybackChecks() {
 }
 
 async function getNetworkDiagnostics() {
-  const commands = await Promise.all([
-    rootCommand('ip -4 -o addr show scope global 2>&1', 7000),
-    rootCommand('ip route show default 2>&1', 7000),
-    rootCommand("getprop | grep -E '^\\[net\\.dns[0-9]+\\]'", 7000),
-    rootCommand('settings get global private_dns_mode 2>&1', 7000),
-    rootCommand('settings get global private_dns_specifier 2>&1', 7000)
-  ]);
+  const commands = [];
+  for (const command of [
+    'ip -4 -o addr show scope global 2>&1',
+    'ip route show default 2>&1',
+    "getprop | grep -E '^\\[net\\.dns[0-9]+\\]'",
+    'settings get global private_dns_mode 2>&1',
+    'settings get global private_dns_specifier 2>&1'
+  ]) commands.push(await rootCommand(command, 7000));
   return {
     addresses: commands[0].output,
     defaultRoute: commands[1].output,
@@ -341,10 +343,8 @@ async function getPlaybackLog() {
 
 async function getFirmwarePreflight() {
   const properties = await getProperties();
-  const [deviceTreeModel, partitionMap] = await Promise.all([
-    rootCommand('cat /proc/device-tree/model 2>/dev/null || true'),
-    rootCommand('ls -l /dev/block/by-name 2>&1 || true')
-  ]);
+  const deviceTreeModel = await rootCommand('cat /proc/device-tree/model 2>/dev/null || true');
+  const partitionMap = await rootCommand('ls -l /dev/block/by-name 2>&1 || true');
   return {
     device: properties.device,
     rootCommandOk: properties.rootCommandOk,
