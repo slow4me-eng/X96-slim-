@@ -35,18 +35,21 @@ function loadToken() {
 }
 const TOKEN = loadToken();
 
+function isPrivateIPv4(address) {
+  const parts = String(address).split('.').map(Number);
+  if (parts.length !== 4 || parts.some(value => !Number.isInteger(value) || value < 0 || value > 255)) return false;
+  return parts[0] === 10 ||
+    (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
+    (parts[0] === 192 && parts[1] === 168) ||
+    (parts[0] === 169 && parts[1] === 254);
+}
 function getLanAddresses() {
   return Object.values(os.networkInterfaces()).flat()
-    .filter(item => item && !item.internal && (item.family === 'IPv4' || item.family === 'IPv6'))
-    .map(item => item.address.split('%')[0].toLowerCase());
+    .filter(item => item && !item.internal && item.family === 'IPv4' && isPrivateIPv4(item.address))
+    .map(item => item.address.toLowerCase());
 }
 const localAddresses = getLanAddresses();
-const allowedHosts = new Set([
-  'localhost', '127.0.0.1', '::1',
-  os.hostname().toLowerCase(),
-  os.hostname().toLowerCase() + '.local',
-  ...localAddresses
-]);
+const allowedHosts = new Set(['localhost', '127.0.0.1', ...localAddresses]);
 function requestHost(req) {
   const value = String(req.headers.host || '').trim().toLowerCase();
   if (value.startsWith('[')) {
