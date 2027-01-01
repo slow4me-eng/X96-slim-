@@ -46,6 +46,8 @@ assert.match(html, /async function exportBaseline\(/, 'baseline export control s
 assert.match(html, /const playback = await api\('\/api\/playback'\)/, 'baseline export should include playback diagnostics');
 assert.match(html, /const firmwarePreflight = await api\('\/api\/firmware-preflight'\)/, 'baseline export should include firmware identity preflight');
 assert.match(html, /lastPlaybackLog/, 'baseline export should include a captured playback log when available');
+assert.match(html, /baselineResult/, 'baseline export should provide a visible download link for mobile Safari');
+assert.doesNotMatch(html, /link\.click\(\)/, 'baseline download must not rely on an automatic synthetic click');
 assert.match(html, /Keep requests sequential/, 'baseline collection should avoid flooding the TV box with parallel root commands');
 assert.match(html, /if \(item\.launchable\)/, 'only installed allowlisted apps should display launch controls');
 assert.match(html, /FOUND · VERIFY SOURCE/, 'legacy SmartTube app must be flagged for source verification');
