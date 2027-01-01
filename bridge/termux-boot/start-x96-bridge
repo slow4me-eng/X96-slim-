@@ -1,5 +1,21 @@
 #!/data/data/com.termux/files/usr/bin/sh
 set -eu
+
+X96_ADB_TARGET="${X96_ADB_TARGET:-192.168.1.5:5555}"
+LOG_FILE="$HOME/.x96-slim-bridge.log"
 cd "$HOME/x96-slim"
-printf '\n[%s] Starting X96 Slim local bridge\n' "$(date)" >> "$HOME/.x96-slim-bridge.log"
-exec node bridge/server.js >> "$HOME/.x96-slim-bridge.log" 2>&1
+
+printf '\n[%s] Waiting for X96 ADB at %s\n' "$(date)" "$X96_ADB_TARGET" >> "$LOG_FILE"
+
+# Termux:Boot can run before Wi-Fi or the X96 ADB daemon is ready.
+# Keep retrying without spawning the HTTP bridge until the target is reachable.
+while true; do
+  adb connect "$X96_ADB_TARGET" >/dev/null 2>&1 || true
+  if adb -s "$X96_ADB_TARGET" get-state 2>/dev/null | grep -qx 'device'; then
+    break
+  fi
+  sleep 10
+done
+
+printf '[%s] X96 ADB ready; starting local dashboard bridge.\n' "$(date)" >> "$LOG_FILE"
+exec env X96_ADB_TARGET="$X96_ADB_TARGET" node bridge/server.js >> "$LOG_FILE" 2>&1
