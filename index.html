@@ -245,22 +245,27 @@ async function loadDiagnostics() {
   log('[diagnostics] Live system readings refreshed.');
 }
 async function loadApps() {
-  const result = await api('/api/apps');
-  const apps = result.apps || {};
-  installedApps = apps.packages || [];
-  $('appCount').textContent = installedApps.length + ' packages';
-  const checks = $('coreAppChecks');
-  checks.replaceChildren();
-  (apps.tracked || []).forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'app-row';
-    row.textContent = item.label + ' · ' + (item.installed ? 'INSTALLED' : 'NOT DETECTED') + ' · ' + item.packageName;
-    row.style.borderColor = item.installed ? '#315c4b' : '#65502e';
-    checks.appendChild(row);
-  });
-  $('appsSection').classList.remove('hidden');
-  filterApps();
-  log('[apps] Retrieved ' + installedApps.length + ' installed package names plus core app checks (read-only).');
+  try {
+    const result = await api('/api/apps');
+    const apps = result.apps || {};
+    installedApps = apps.packages || [];
+    $('appCount').textContent = installedApps.length + ' packages';
+    const checks = $('coreAppChecks');
+    checks.replaceChildren();
+    (apps.tracked || []).forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'app-row';
+      row.textContent = item.label + ' · ' + (item.installed ? 'INSTALLED' : 'NOT DETECTED') + ' · ' + item.packageName;
+      row.style.borderColor = item.installed ? '#315c4b' : '#65502e';
+      checks.appendChild(row);
+    });
+    $('appsSection').classList.remove('hidden');
+    filterApps();
+    log('[apps] Retrieved ' + installedApps.length + ' installed package names plus core app checks (read-only).');
+  } catch (error) {
+    log('[apps] Read failed: ' + error.message);
+    setConnection(false, 'App inventory failed: ' + error.message, 'bad');
+  }
 }
 function filterApps() {
   const filter = $('appFilter').value.trim().toLowerCase();
