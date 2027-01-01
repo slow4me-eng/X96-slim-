@@ -16,6 +16,9 @@ const PORT = Number(process.env.PORT || 8765);
 const ROOT = path.resolve(__dirname, '..');
 const INDEX_FILE = path.join(ROOT, 'index.html');
 const TOKEN_FILE = path.join(os.homedir(), '.x96-slim-token');
+const EXPERIMENT_STATE_FILE = path.join(os.homedir(), '.x96-overdrive-experiments.json');
+const ANIMATION_SCALE_KEYS = ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'];
+let experimentBusy = false;
 const ADB_TARGET = String(process.env.X96_ADB_TARGET || '').trim();
 if (ADB_TARGET) {
   const match = ADB_TARGET.match(/^((?:\d{1,3}\.){3}\d{1,3}):(\d{1,5})$/);
@@ -42,6 +45,143 @@ function loadToken() {
   return value;
 }
 const TOKEN = loadToken();
+
+
+function readExperimentState() {
+  try {
+    const state = JSON.parse(fs.readFileSync(EXPERIMENT_STATE_FILE, 'utf8'));
+    if (!state || state.id !== 'animations-half' || !state.original ||
+        !ANIMATION_SCALE_KEYS.every(key => Object.prototype.hasOwnProperty.call(state.original, key))) return null;
+    return state;
+  } catch (_) {
+    return null;
+  }
+}
+function saveExperimentState(state) {
+  fs.writeFileSync(EXPERIMENT_STATE_FILE, JSON.stringify(state, null, 2) + '\n', { mode: 0o600 });
+  try { fs.chmodSync(EXPERIMENT_STATE_FILE, 0o600); } catch (_) {}
+}
+function removeExperimentState() {
+  try { fs.unlinkSync(EXPERIMENT_STATE_FILE); } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+async function readAnimationScales() {
+  const values = {};
+  const errors = [];
+  for (const key of ANIMATION_SCALE_KEYS) {
+    const result = await rootCommand('settings get global ' + key, 7000);
+    if (!result.ok) {
+      errors.push(key + ': ' + result.error);
+      continue;
+    }
+    const raw = result.output.trim();
+    if (!raw || raw.toLowerCase() === 'null') {
+      values[key] = null;
+    } else {
+      const value = Number(raw);
+      if (!Number.isFinite(value) || value < 0 || value > 10) errors.push(key + ': unexpected value');
+      else values[key] = value;
+    }
+  }
+  return { ok: errors.length === 0, values, errors };
+}
+async function writeAnimationScales(values) {
+  const errors = [];
+  for (const key of ANIMATION_SCALE_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(values, key)) {
+      errors.push(key + ': missing saved value');
+      continue;
+    }
+    const value = values[key];
+    let command;
+    if (value === null) {
+      command = 'settings delete global ' + key;
+    } else if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 10) {
+      command = 'settings put global ' + key + ' ' + String(value);
+    } else {
+      errors.push(key + ': invalid scale value');
+      continue;
+    }
+    const result = await rootCommand(command, 7000);
+    if (!result.ok) errors.push(key + ': ' + result.error);
+  }
+  return { ok: errors.length === 0, errors, current: await readAnimationScales() };
+}
+async function getExperimentStatus() {
+  const current = await readAnimationScales();
+  const saved = readExperimentState();
+  return {
+    ok: current.ok,
+    animationScales: current.values,
+    errors: current.errors,
+    activeExperiment: saved ? {
+      id: saved.id,
+      label: saved.label,
+      appliedAt: saved.appliedAt,
+      profileValue: saved.profileValue
+    } : null,
+    rollbackAvailable: Boolean(saved),
+    catalog: [{
+      id: 'animations-half',
+      label: 'Half-speed interface motion',
+      reversible: true,
+      risk: 'low',
+      changes: ANIMATION_SCALE_KEYS
+    }]
+  };
+}
+async function applyAnimationExperiment() {
+  if (experimentBusy) return { ok: false, status: 409, error: 'Another experiment is already running.' };
+  if (readExperimentState()) return { ok: false, status: 409, error: 'An animation experiment is already active. Restore it before applying another.' };
+  experimentBusy = true;
+  try {
+    const before = await readAnimationScales();
+    if (!before.ok) return { ok: false, status: 500, error: 'Could not read all original animation settings: ' + before.errors.join('; ') };
+    const state = {
+      id: 'animations-half',
+      label: 'Half-speed interface motion',
+      appliedAt: new Date().toISOString(),
+      profileValue: 0.5,
+      original: before.values
+    };
+    saveExperimentState(state);
+    const changed = await writeAnimationScales({
+      window_animation_scale: 0.5,
+      transition_animation_scale: 0.5,
+      animator_duration_scale: 0.5
+    });
+    if (!changed.ok || !changed.current.ok ||
+        !ANIMATION_SCALE_KEYS.every(key => changed.current.values[key] === 0.5)) {
+      await writeAnimationScales(state.original);
+      removeExperimentState();
+      return { ok: false, status: 500, error: 'The experiment could not be verified and the original settings were restored where possible.', details: changed.errors.concat(changed.current.errors) };
+    }
+    return { ok: true, experiment: state.id, before: state.original, after: changed.current.values, rollbackAvailable: true };
+  } catch (error) {
+    return { ok: false, status: 500, error: error.message || String(error) };
+  } finally {
+    experimentBusy = false;
+  }
+}
+async function restoreAnimationExperiment() {
+  if (experimentBusy) return { ok: false, status: 409, error: 'Another experiment is already running.' };
+  const state = readExperimentState();
+  if (!state) return { ok: false, status: 409, error: 'There is no saved animation experiment to restore.' };
+  experimentBusy = true;
+  try {
+    const restored = await writeAnimationScales(state.original);
+    if (!restored.ok) {
+      return { ok: false, status: 500, error: 'Restore was incomplete. The saved rollback values were kept for another attempt.', details: restored.errors };
+    }
+    removeExperimentState();
+    return { ok: true, experiment: state.id, restored: restored.current.values, rollbackAvailable: false };
+  } catch (error) {
+    return { ok: false, status: 500, error: error.message || String(error) };
+  } finally {
+    experimentBusy = false;
+  }
+}
 
 function isPrivateIPv4(address) {
   const parts = String(address).split('.').map(Number);
@@ -389,9 +529,9 @@ const server = http.createServer(async (req, res) => {
     });
   }
   if (req.method === 'GET' && url.pathname === '/health') {
-    return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 3 });
+    return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 4 });
   }
-  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/playback-log', '/api/network', '/api/firmware-preflight'];
+  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/playback-log', '/api/network', '/api/firmware-preflight', '/api/experiments'];
   const remoteKeys = {
     up: 19, down: 20, left: 21, right: 22,
     ok: 23, enter: 66, back: 4, home: 3,
@@ -414,20 +554,23 @@ const server = http.createServer(async (req, res) => {
   const launchMatch = url.pathname.match(/^\/api\/launch\/([a-z-]+)$/);
   const launchId = launchMatch ? launchMatch[1] : '';
   const isLaunchRoute = Boolean(launchId && Object.prototype.hasOwnProperty.call(launchPackages, launchId));
+  const experimentMatch = url.pathname.match(/^\/api\/experiments\/(animations-half|animations-restore)$/);
+  const experimentId = experimentMatch ? experimentMatch[1] : '';
+  const isExperimentRoute = Boolean(experimentId);
 
   if (allowed.includes(url.pathname) && req.method !== 'GET') {
     res.writeHead(405, Object.assign(securityHeaders(), { Allow: 'GET' }));
     return res.end(JSON.stringify({ error: 'Method not allowed' }));
   }
-  if ((isLaunchRoute || isRemoteRoute) && req.method !== 'POST') {
+  if ((isLaunchRoute || isRemoteRoute || isExperimentRoute) && req.method !== 'POST') {
     res.writeHead(405, Object.assign(securityHeaders(), { Allow: 'POST' }));
     return res.end(JSON.stringify({ error: 'Method not allowed' }));
   }
-  if ((isLaunchRoute || isRemoteRoute) && (Number(req.headers['content-length'] || 0) > 0 || req.headers['transfer-encoding'])) {
+  if ((isLaunchRoute || isRemoteRoute || isExperimentRoute) && (Number(req.headers['content-length'] || 0) > 0 || req.headers['transfer-encoding'])) {
     res.writeHead(413, Object.assign(securityHeaders(), { Connection: 'close' }));
     return res.end(JSON.stringify({ error: 'Request body not accepted' }));
   }
-  if (!allowed.includes(url.pathname) && !isLaunchRoute && !isRemoteRoute) return sendJson(res, 404, { error: 'Not found' });
+  if (!allowed.includes(url.pathname) && !isLaunchRoute && !isRemoteRoute && !isExperimentRoute) return sendJson(res, 404, { error: 'Not found' });
   if (!isAuthorized(req)) return sendJson(res, 401, { error: 'Pairing token missing or incorrect' });
 
   try {
@@ -458,6 +601,15 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/firmware-preflight') {
       return sendJson(res, 200, { ok: true, preflight: await getFirmwarePreflight() });
+    }
+    if (url.pathname === '/api/experiments') {
+      return sendJson(res, 200, { ok: true, experiments: await getExperimentStatus() });
+    }
+    if (isExperimentRoute) {
+      const result = experimentId === 'animations-half'
+        ? await applyAnimationExperiment()
+        : await restoreAnimationExperiment();
+      return sendJson(res, result.ok ? 200 : (result.status || 500), result);
     }
     if (isRemoteRoute) {
       const keyCode = remoteKeys[remoteId];
