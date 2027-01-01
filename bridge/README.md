@@ -1,29 +1,41 @@
-# Local bridge setup (experimental)
+# X96 Slim local bridge
 
-The static Render site is a preview. For actual device control, the dashboard and API must share the same local origin, so the bridge serves the repository's `index.html` on the X96 itself.
-
-## Current limitations
-This bridge currently exposes read-only device overview, diagnostics, and third-party app listing. It does not install apps, change settings, or execute arbitrary commands. Root is invoked only for fixed, hard-coded read-only commands. Do not expose port 8765 outside your private Wi-Fi.
+The bridge serves the dashboard and API from the same local origin. It is an experimental, read-only controller for the X96 Max Plus Ultra.
 
 ## Requirements
-- X96 Slimbox device with working Magisk root
-- Termux installed on the X96 (Node.js package available)
-- Repository files copied to the X96, with `index.html` at the project root and this script at `bridge/server.js`
+
+- Android TV box with working Magisk root
+- Termux installed on the X96
+- Node.js installed inside Termux
+- Repository files copied to ~/x96-slim
 
 ## Start
-In Termux, install Node.js, place the project files under `~/x96-slim`, then run:
-```sh
-pkg update
-pkg install nodejs
-cd ~/x96-slim
-node bridge/server.js
-```
-Approve the Magisk root prompt if one appears. The bridge prints the X96's LAN address and a random pairing token. Keep the token private. On the iPhone, open `http://X96-LAN-IP:8765` while connected to the same Wi-Fi.
 
-The token is required in the `X-X96-Token` header for API calls. Do not paste it into public chats or commit it to GitHub. The current web UI still needs its pairing/API controls wired before it can show live results.
+In Termux run these commands in order:
+1. pkg update
+2. pkg install nodejs
+3. cd ~/x96-slim
+4. node bridge/server.js
 
-## Security
-- LAN-only use; no router port forwarding.
-- Token is generated locally and saved in `bridge/pairing-token`.
-- Never commit the generated token.
-- Firmware flashing, bootloader unlock, partition writes, reset, and arbitrary shell are intentionally not exposed.
+Approve the Magisk root prompt if one appears. On first start, the bridge generates a 256-bit pairing token and saves it to ~/.x96-slim-token in the Termux home directory, outside the web-served project. The terminal prints the token once when generated. Keep it private.
+
+The terminal also prints the X96 LAN address. On the iPhone, join the same trusted Wi-Fi network and open http://<X96-LAN-IP>:8765.
+
+Paste the pairing token into the dashboard and tap Pair & load device. The page uses tab-scoped session storage; closing the tab clears the token.
+
+## Available authenticated endpoints
+
+- GET /api/overview - Android build, board platform, ABI and hardware properties
+- GET /api/diagnostics - memory, /data storage, uptime, CPU identification and readable thermal sensors
+- GET /api/apps - third-party package names
+
+GET /health is an unauthenticated liveness check and reveals no token or device details.
+
+## Security limitations
+
+- The bridge listens on the LAN. Do not forward port 8765 from your router.
+- The local HTTP connection is not encrypted; use only a trusted private Wi-Fi network.
+- No CORS is enabled. The hosted Render preview is not the controller; open the local bridge URL instead.
+- Only the dashboard entry page is served. bridge/server.js, hidden files and the pairing-token file are not served.
+- The server exposes no arbitrary shell, write, app install/uninstall, app data clearing, bootloader, firmware flash, partition or reset commands.
+- The bridge is not yet installed or validated on the physical X96. Pairing must succeed before its output is trusted.
