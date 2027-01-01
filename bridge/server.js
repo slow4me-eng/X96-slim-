@@ -230,11 +230,19 @@ async function getDiagnostics() {
   };
 }
 async function getApps() {
-  const result = await rootCommand('pm list packages', 10000);
+  const [result, disabledResult] = await Promise.all([
+    rootCommand('pm list packages', 10000),
+    rootCommand('pm list packages -d', 10000)
+  ]);
   const packages = result.output.split('\n')
     .map(line => line.replace(/^package:/, '').trim())
     .filter(Boolean)
     .sort();
+  const disabledPackages = disabledResult.output.split('\n')
+    .map(line => line.replace(/^package:/, '').trim())
+    .filter(Boolean)
+    .sort();
+  const disabledSet = new Set(disabledPackages);
   const tracked = [
     { id: 'youtube', label: 'YouTube for Android TV', packageName: 'com.google.android.youtube.tv', purpose: 'Long-form playback' },
     { id: 'projectivy', label: 'Projectivy Launcher', packageName: 'com.spocky.projengmenu', purpose: 'Home screen' },
@@ -246,9 +254,18 @@ async function getApps() {
     { label: 'Legacy SmartTube package - verify source', packageName: 'com.teamsmart.videomanager.tv', purpose: 'Old application ID; inspect only', legacy: true }
   ].map(item => Object.assign({}, item, {
     installed: packages.includes(item.packageName),
-    launchable: Boolean(item.id) && packages.includes(item.packageName)
+    disabled: disabledSet.has(item.packageName),
+    launchable: Boolean(item.id) && packages.includes(item.packageName) && !disabledSet.has(item.packageName)
   }));
-  return { ok: result.ok, count: packages.length, packages, tracked, error: result.error };
+  return {
+    ok: result.ok && disabledResult.ok,
+    count: packages.length,
+    disabledCount: disabledPackages.length,
+    packages,
+    disabledPackages,
+    tracked,
+    error: [result.error, disabledResult.error].filter(Boolean).join('; ')
+  };
 }
 
 async function getPlaybackChecks() {
