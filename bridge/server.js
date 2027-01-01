@@ -269,6 +269,25 @@ async function getPlaybackChecks() {
   };
 }
 
+async function getNetworkDiagnostics() {
+  const commands = await Promise.all([
+    rootCommand('ip -4 -o addr show scope global 2>&1', 7000),
+    rootCommand('ip route show default 2>&1', 7000),
+    rootCommand("getprop | grep -E '^\\[net\\.dns[0-9]+\\]'", 7000),
+    rootCommand('settings get global private_dns_mode 2>&1', 7000),
+    rootCommand('settings get global private_dns_specifier 2>&1', 7000)
+  ]);
+  return {
+    addresses: commands[0].output,
+    defaultRoute: commands[1].output,
+    dnsProperties: commands[2].output,
+    privateDnsMode: commands[3].output,
+    privateDnsSpecifier: commands[4].output,
+    commandStatus: commands.map(result => result.ok),
+    errors: commands.filter(result => !result.ok).map(result => result.error)
+  };
+}
+
 async function getPlaybackLog() {
   const result = await rootCommand(
     "logcat -d -t 800 -v time | grep -Ei 'MediaCodec|CCodec|OMX|ExoPlayer|YouTube|ytplayer|Widevine|Drm|Codec2|ACodec|Cronet|OkHttp|UnknownHost|SSL|HttpDataSource|ConnectException|SocketTimeout|org[.]smarttube|com[.]teamsmart' | tail -n 100",
@@ -315,7 +334,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/health') {
     return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 3 });
   }
-  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/playback-log', '/api/firmware-preflight'];
+  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/playback-log', '/api/network', '/api/firmware-preflight'];
   const remoteKeys = {
     up: 19, down: 20, left: 21, right: 22,
     ok: 23, enter: 66, back: 4, home: 3,
@@ -376,6 +395,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/playback-log') {
       return sendJson(res, 200, { ok: true, playbackLog: await getPlaybackLog() });
+    }
+    if (url.pathname === '/api/network') {
+      return sendJson(res, 200, { ok: true, network: await getNetworkDiagnostics() });
     }
     if (url.pathname === '/api/firmware-preflight') {
       return sendJson(res, 200, { ok: true, preflight: await getFirmwarePreflight() });
