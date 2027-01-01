@@ -89,6 +89,12 @@ async function main() {
     const performanceWrongMethod = await request('POST', '/api/performance-sample');
     assert.equal(performanceWrongMethod.status, 405, 'CPU performance sample must remain read-only');
 
+    const projectivyNoToken = await request('POST', '/api/experiments/projectivy-home');
+    assert.equal(projectivyNoToken.status, 401, 'launcher experiment must require pairing authentication');
+
+    const homeRestoreWrongMethod = await request('GET', '/api/experiments/home-restore');
+    assert.equal(homeRestoreWrongMethod.status, 405, 'Home restore action must require POST');
+
     const experimentsNoToken = await request('GET', '/api/experiments');
     assert.equal(experimentsNoToken.status, 401, 'experiment status must require pairing authentication');
 
