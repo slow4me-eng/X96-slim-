@@ -2,6 +2,10 @@
 
 An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The primary goal is improving the actual TV-box experience: stable long-form YouTube playback, a better launcher, a cleaner Kodi setup, compatible streaming apps, and measured performance tuning.
 
+## Observed YouTube symptom
+
+The owner reports that Shorts play in YouTube for Android TV, long-form videos fail in that app, and the same long videos play in Chrome. SmartTube previously failed to open. The root cause is not yet known; the intended next step is to capture app/player/codec/network logs after reproducing the failure, then compare the same video in Chrome.
+
 ## Confirmed device profile
 
 - Firmware reported by the owner: slimBOXtv ATV 11.20
