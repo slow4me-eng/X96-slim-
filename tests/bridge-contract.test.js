@@ -21,7 +21,8 @@ assert.match(server, /\/api\/playback-log/, 'filtered playback log endpoint shou
 assert.match(server, /logcat -d -t 800/, 'playback log must be limited to a recent bounded buffer');
 assert.match(server, /tail -n 100/, 'playback log output must be capped');
 assert.match(server, /URL REDACTED/, 'playback log must redact URLs');
-assert.match(server, /\/api\/launch\//, 'allowlisted app launch endpoint should exist');
+assert.match(server, /launchMatch = url\.pathname\.match/, 'allowlisted app launch route matcher should exist');
+assert.match(server, /const launchPackages = \{/, 'app launch package map should be fixed in source');
 assert.match(server, /youtube: 'com\.google\.android\.youtube\.tv'/, 'YouTube launch must map to a fixed package');
 assert.match(server, /projectivy: 'com\.spocky\.projengmenu'/, 'Projectivy launch must map to a fixed package');
 assert.match(server, /monkey -p ' \+ packageName \+ ' 1/, 'app launch command must use the allowlisted package map');
