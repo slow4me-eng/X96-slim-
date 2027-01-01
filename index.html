@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:dark;--bg:#090d16;--panel:#111827;--panel2:#151f30;--line:#243248;--muted:#91a0b7;--text:#eef4ff;--cyan:#69e0dc;--green:#55d69a;--amber:#f3bd65;--red:#f07c82}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#1c3550 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer;min-height:44px}.shell{max-width:1120px;margin:auto;padding:22px 18px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#79e6df,#668bff);display:grid;place-items:center;color:#08111c;font-weight:900;font-size:19px;box-shadow:0 8px 30px #4ccdc533}.brand h1{font-size:18px;margin:0;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px;white-space:nowrap}.hero{padding:24px;border:1px solid #2a4057;border-radius:24px;background:linear-gradient(120deg,#17283a,#111b2b 70%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-75px;top:-100px;background:#67dcd51a;filter:blur(4px)}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}.hero h2{font-size:28px;line-height:1.1;margin:10px 0}.hero p{color:#aab8ca;max-width:650px;margin:0 0 18px}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--cyan);color:#06151a}.btn.secondary{background:#202d40;color:var(--text);border:1px solid #35445a}.btn:disabled{opacity:.45;cursor:not-allowed}.section{margin-top:26px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.sectionhead h3{margin:0;font-size:15px}.muted{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}.metric{font-size:24px;font-weight:800;margin:8px 0 2px;overflow-wrap:anywhere}.metriclabel{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:7px}.dot.good{background:var(--green)}.dot.bad{background:var(--red)}.wide{grid-column:span 2}.statusrow{display:flex;justify-content:space-between;gap:12px;align-items:center}.tag{font-size:11px;border:1px solid var(--line);border-radius:8px;padding:4px 7px;color:var(--muted)}.field{display:grid;gap:7px;margin-top:12px}.field input,.filter{width:100%;min-width:0;background:#0a1220;color:var(--text);border:1px solid #30415a;border-radius:11px;padding:12px;min-height:46px}.console{background:#080e18;border:1px solid #26354a;border-radius:12px;padding:13px;font:12px/1.6 ui-monospace,monospace;color:#a9c8d8;white-space:pre-wrap;min-height:84px;max-height:300px;overflow:auto;overflow-wrap:anywhere}.notice{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2419;border-radius:0 10px 10px 0;color:#e8d5b1;font-size:12px;margin-top:12px}.notice.good{border-color:var(--green);background:#14271f;color:#c7f5de}.notice.bad{border-color:var(--red);background:#2b1b22;color:#ffd5dc}.hidden{display:none!important}.app-list{display:grid;gap:7px;margin-top:12px;max-height:350px;overflow:auto}.app-row{padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:12px ui-monospace,monospace;overflow-wrap:anywhere}.foot{text-align:center;color:#6f7d91;font-size:11px;margin-top:28px}.nav{position:fixed;bottom:0;left:0;right:0;background:#0b111deb;backdrop-filter:blur(18px);border-top:1px solid #263248;padding:8px max(16px,calc((100vw - 700px)/2));display:flex;justify-content:space-around;z-index:5}.nav button{background:none;border:0;color:#9aa9bd;font-size:11px;padding:5px}.nav button b{display:block;font-size:19px;margin-bottom:2px}.small-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small-actions .btn{font-size:12px;padding:9px 12px}
+.remote-toolbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 auto 10px}.remote-key{min-width:76px;font-size:12px;padding:8px 11px}.remote-pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,58px);gap:8px;justify-content:center;margin:10px auto 16px}.remote-arrow,.remote-ok{border:1px solid #35445a;background:#202d40;color:var(--text);border-radius:16px;font-weight:800;min-height:54px}.remote-ok{background:#193b43;border-color:#39757a;color:#a8f4ec}.remote-arrow:disabled,.remote-ok:disabled,.remote-key:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h2{font-size:25px}.shell{padding:16px 14px 90px}.wide{grid-column:span 2}}@media(min-width:900px){.hero{padding:32px}.grid{gap:15px}}
 </style>
 </head>
@@ -66,6 +67,33 @@
     <div class="notice">Keep port 8765 on your private Wi-Fi. Do not configure router port forwarding or share the pairing token. This bridge currently has no write, flash, reset, or arbitrary-shell endpoint.</div>
   </div>
 </section>
+<section class="section" id="remote">
+  <div class="sectionhead"><h3>TV remote</h3><span class="tag">Fixed key events · local only</span></div>
+  <div class="card">
+    <div class="remote-toolbar">
+      <button class="btn secondary remote-key" onclick="sendRemoteKey('home')" disabled id="remoteHome">⌂ Home</button>
+      <button class="btn secondary remote-key" onclick="sendRemoteKey('back')" disabled id="remoteBack">← Back</button>
+      <button class="btn secondary remote-key" onclick="sendRemoteKey('menu')" disabled id="remoteMenu">☰ Menu</button>
+    </div>
+    <div class="remote-pad" aria-label="TV navigation pad">
+      <span></span><button class="remote-arrow" onclick="sendRemoteKey('up')" disabled aria-label="Up" id="remoteUp">▲</button><span></span>
+      <button class="remote-arrow" onclick="sendRemoteKey('left')" disabled aria-label="Left" id="remoteLeft">◀</button>
+      <button class="remote-ok" onclick="sendRemoteKey('ok')" disabled aria-label="Select" id="remoteOk">OK</button>
+      <button class="remote-arrow" onclick="sendRemoteKey('right')" disabled aria-label="Right" id="remoteRight">▶</button>
+      <span></span><button class="remote-arrow" onclick="sendRemoteKey('down')" disabled aria-label="Down" id="remoteDown">▼</button><span></span>
+    </div>
+    <div class="remote-toolbar">
+      <button class="btn secondary remote-key" onclick="sendRemoteKey('volumedown')" disabled id="remoteVolDown">− Volume</button>
+      <button class="btn secondary remote-key" onclick="sendRemoteKey('mute')" disabled id="remoteMute">Mute</button>
+      <button class="btn secondary remote-key" onclick="sendRemoteKey('volumeup')" disabled id="remoteVolUp">+ Volume</button>
+    </div>
+    <div class="remote-toolbar" style="margin-top:8px">
+      <button class="btn secondary remote-key" onclick="sendRemoteKey('playpause')" disabled id="remotePlay">▶ / ⏸ Play/Pause</button>
+      <button class="btn secondary remote-key" onclick="sendRemoteKey('enter')" disabled id="remoteEnter">Enter</button>
+    </div>
+    <div id="remoteStatus" class="muted" style="margin-top:10px">Pair the X96 to enable the remote.</div>
+  </div>
+</section>
 <section class="section">
   <div class="sectionhead"><h3>Diagnostics</h3><span class="muted">Read-only · live after pairing</span></div>
   <div class="card"><div class="actions"><button class="btn secondary" onclick="refreshAll()" id="diagButton" disabled>Refresh diagnostics</button><button class="btn secondary" onclick="loadApps()" id="appsButton" disabled>List installed apps</button><button class="btn secondary" onclick="loadPlaybackChecks()" id="playbackButton" disabled>Inspect YouTube path</button><button class="btn secondary" onclick="exportBaseline()" id="exportButton" disabled>Prepare baseline JSON</button></div>
@@ -114,7 +142,7 @@
 <div class="foot">X96 Slim · Overdrive · Private local device management</div>
 </main>
 <nav class="nav">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>⌂</b>Home</button><button onclick="scrollToSection('connect')"><b>⌁</b>Pair</button><button onclick="scrollToSection('appsSection')"><b>▦</b>Apps</button><button onclick="scrollToSection('log')"><b>≡</b>Logs</button>
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>⌂</b>Home</button><button onclick="scrollToSection('connect')"><b>⌁</b>Pair</button><button onclick="scrollToSection('appsSection')"><b>▦</b>Apps</button><button onclick="scrollToSection('remote')"><b>⌖</b>Remote</button><button onclick="scrollToSection('log')"><b>≡</b>Logs</button>
 </nav>
 <script>
 const $ = id => document.getElementById(id);
@@ -151,6 +179,8 @@ function setConnection(connected, message, kind) {
   $('playbackLogButton').disabled = !connected;
   $('firmwareButton').disabled = !connected;
   $('exportButton').disabled = !connected;
+  document.querySelectorAll('.remote-key, .remote-arrow, .remote-ok').forEach(button => { button.disabled = !connected; });
+  $('remoteStatus').textContent = connected ? 'Connected to the X96 local remote.' : 'Pair the X96 to enable the remote.';
   $('pairResult').textContent = message;
   $('pairResult').className = 'notice' + (kind ? ' ' + kind : '');
 }
@@ -340,6 +370,23 @@ function filterApps() {
     empty.className = 'muted';
     empty.textContent = 'No matching packages.';
     list.appendChild(empty);
+  }
+}
+async function sendRemoteKey(key) {
+  if (!sessionToken) return;
+  const allowed = ['up','down','left','right','ok','enter','back','home','menu','playpause','volumeup','volumedown','mute'];
+  if (!allowed.includes(key)) return;
+  try {
+    const response = await fetch('/api/remote/' + key, {
+      method:'POST',
+      cache:'no-store',
+      headers:{'X-X96-Token':sessionToken}
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Key event was not confirmed');
+    $('remoteStatus').textContent = 'Sent: ' + key.toUpperCase();
+  } catch (error) {
+    $('remoteStatus').textContent = 'Remote error: ' + error.message;
   }
 }
 async function capturePlaybackLog() {
