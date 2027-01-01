@@ -30,9 +30,8 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 - iPhone TV remote for arrows, Select, Back, Home, Menu, Play/Pause and volume
 - Legacy SmartTube package ID is flagged for source verification and is never launched
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
-- Exporting a local JSON baseline snapshot to the iPhone before any changes
 
-The local bridge uses fixed, allowlisted commands through Magisk su. Diagnostics are read-only; the only initial state-changing endpoint is a user-triggered launch of one of four fixed app packages (YouTube TV, Projectivy, Kodi or Chrome). There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
+The local bridge uses fixed, allowlisted commands through Magisk su (directly on the X96 or via the P30's ADB client). Diagnostics are read-only. Its only state-changing actions are user-triggered launches of fixed allowlisted apps and fixed remote key events (D-pad, Home, Back, volume, Play/Pause). There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
 
 ## Security model
 
@@ -73,9 +72,11 @@ For hands-off startup after reboot, install Termux:Boot from the same source as 
 
 The installed-package inventory can reveal the legacy SmartTube ID com.teamsmart.videomanager.tv. The project maintainer announced a signing-key security incident and a move to new package IDs in late 2025. The old ID may represent a genuine older installation or an untrusted repack; do not assume either without checking its source. Use only the official SmartTube project releases and do not update through APK mirror sites.
 
-## Firmware research
+## Firmware and codec research
 
-The official X96 Max Plus Ultra device page currently lists slimBOXtv 11.52, dated 1 May 2025, for Amlogic S905X4 with Mali-G31 MP2. This is newer than the owner's installed 11.20 build, but it is only a candidate: the exact board revision and safe recovery path must be verified before considering it. Official page: https://slimboxtv.ru/x96max-plus-ultra/.
+The official X96 Max Plus Ultra device page lists slimBOXtv 11.52 (1 May 2025) for S905X4/Mali-G31 MP2. Its 11.52 changelog entries are general system/app/launcher updates; they do not claim a YouTube long-form or decoder fix. The 11.50 notes add Wi-Fi Private DNS/IPv6 controls, and 11.23 adds Cloudflare DNS configuration. This makes collecting network/DNS evidence and playback logs a better next step than flashing on speculation. Official pages: https://slimboxtv.ru/x96max-plus-ultra/ and https://slimboxtv.ru/spisok_izmeneniy/.
+
+Codec reports for S905X4-based boxes are not fully consistent: a review of the related X96 X4 reported AV1 playback issues with its firmware, while a different S905X4 device review reported AV1 playback working. These are not tests of this exact X96 Max Plus Ultra firmware. This is why the dashboard reports codec declarations and runtime logs instead of assuming silicon capability guarantees the active firmware path.
 
 ## Safety and upgrade sequence
 
