@@ -177,7 +177,7 @@ async function getFirmwarePreflight() {
   return {
     device: properties.device,
     rootCommandOk: properties.rootCommandOk,
-    deviceTreeModel: deviceTreeModel.output,
+    deviceTreeModel: deviceTreeModel.output.replace(/\0/g, '').trim(),
     partitionMap: partitionMap.output,
     errors: properties.errors.concat([deviceTreeModel, partitionMap].filter(x => !x.ok).map(x => x.error))
   };
