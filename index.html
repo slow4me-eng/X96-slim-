@@ -567,7 +567,7 @@ async function refreshAll() {
 }
 $('originValue').textContent = location.origin;
 if (!isLocalBridgeOrigin()) {
-  $('originHelp').textContent = 'You are viewing the hosted preview. For device control, open the P30's local address printed by the bridge.';
+  $('originHelp').textContent = 'You are viewing the hosted preview. For device control, open the P30 local address printed by the bridge.';
   $('originHelp').style.color = 'var(--amber)';
 } else {
   $('originHelp').textContent = 'Local same-origin connection. API requests stay on this local bridge.';
