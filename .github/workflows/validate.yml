@@ -11,11 +11,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - name: Check bridge JavaScript syntax
         run: node --check bridge/server.js
       - name: Verify dashboard entry exists
         run: test -s index.html
+      - name: Check dashboard inline JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          if (!scripts.length) throw new Error('No inline dashboard script found');
+          for (const script of scripts) new Function(script[1]);
+          console.log('Dashboard JavaScript syntax passed.');
+          NODE
       - name: Check bridge security contract
         run: node tests/bridge-contract.test.js
       - name: Run bridge HTTP integration tests
