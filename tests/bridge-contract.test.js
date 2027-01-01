@@ -104,6 +104,6 @@ assert.match(html, /Apply 0.5× experiment/, 'dashboard should expose the fixed 
 assert.match(html, /Restore original values/, 'dashboard should expose experiment rollback');
 assert.match(html, /async function loadExperiments\(/, 'dashboard should display live experiment and rollback state');
 assert.match(html, /setInterval\(\(\) =>/, 'optional live refresh should run while the paired page remains active');
-assert.match(html, /export AI lab report/, 'dashboard should expose an AI handoff report');
+assert.match(html, /Export AI lab report/, 'dashboard should expose an AI handoff report');
 
 console.log('X96 bridge security and dashboard contract checks passed.');
