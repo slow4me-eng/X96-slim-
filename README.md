@@ -12,8 +12,8 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 ## Current architecture
 
 - Render hosts a public preview only: https://x96-slim-overdrive.onrender.com
-- The X96 local bridge serves the dashboard and API on the private Wi-Fi.
-- For control, open the local URL printed by the bridge, for example http://192.168.x.x:8765, from the iPhone on the same network. The public HTTPS preview cannot call the local HTTP bridge.
+- Recommended: the P30 Pro runs the local bridge and connects to the X96 at 192.168.1.5:5555 through ADB. The X96 does not need Termux or project files installed.
+- Open the P30's local URL printed by the bridge, for example http://192.168.x.x:8765, from the iPhone on the same Wi-Fi. The public HTTPS preview cannot call the local HTTP bridge.
 - The browser stores the pairing token in tab-scoped sessionStorage; it is not stored in GitHub or sent to Render.
 
 ## Read-only features
@@ -43,20 +43,27 @@ The local bridge uses fixed, allowlisted commands through Magisk su. Diagnostics
 - No CORS access is enabled. Host and Origin checks reject untrusted hostnames and cross-origin browser requests (including common DNS-rebinding patterns). The dashboard and API must be opened from the same local origin.
 - The local HTTP link is not encrypted. Use only a trusted private Wi-Fi network; never use public Wi-Fi for pairing.
 
-## Install on the X96 (not done yet)
+## Recommended setup: host the bridge on the P30 Pro
 
-1. Install Termux on the X96 from its official source and install Node.js inside Termux.
-2. In Termux run this one-line setup command (it clones on first use and fast-forwards an existing project folder on later runs):
+1. Install Termux on the P30 from the official GitHub releases or F-Droid, using one source consistently. Official Termux downloads: https://github.com/termux/termux-app/releases/latest.
+2. In Termux run this setup command (it clones the repository on first use and fast-forwards it later):
 
 ```sh
-pkg update -y && pkg install -y nodejs git && if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" && git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" && cd "$HOME/x96-slim"; fi && node bridge/server.js
+pkg update -y && pkg install -y nodejs android-tools git && if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" && git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" && cd "$HOME/x96-slim"; fi
 ```
 
-3. To update later, stop the running bridge with Ctrl+C, then run: `cd ~/x96-slim && git pull --ff-only && node bridge/server.js`.
-4. Approve the Magisk root prompt if Android displays it.
-5. Copy the pairing token printed in Termux, then open the LAN URL from Safari on the same Wi-Fi. If the token was generated on an earlier run, retrieve it in Termux with: cat ~/.x96-slim-token.
+3. Connect to the X96 and start the bridge:
 
-The bridge has not yet been installed or tested on the physical X96. Do not treat the dashboard as connected until it completes authenticated pairing and shows live values.
+```sh
+cd ~/x96-slim && adb connect 192.168.1.5:5555 && X96_ADB_TARGET=192.168.1.5:5555 node bridge/server.js
+```
+
+4. If the TV shows an ADB/RSA authorization prompt, approve the P30. This is a separate ADB client identity from Bugjaeger, so it may require a one-time approval. Then approve the Magisk root request.
+5. Copy the token printed in Termux and open the P30's LAN URL on the iPhone using the same trusted Wi-Fi. If generated earlier, retrieve it with `cat ~/.x96-slim-token`.
+
+The P30-hosted bridge has not yet been tested on the physical setup. Keep Termux running while using the dashboard. No Termux app or project files are required on the X96.
+
+The original local-X96 mode remains supported: install Termux and Node.js on the X96 and start `node bridge/server.js` without setting `X96_ADB_TARGET`.
 
 ## Optional automatic start
 
