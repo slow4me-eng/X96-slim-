@@ -1,29 +1,196 @@
 'use strict';
-const http=require('http'), os=require('os'), {execFile}=require('child_process'), crypto=require('crypto'), fs=require('fs'), path=require('path');
-const PORT=8765, ROOT=path.resolve(__dirname,'..'), TOKEN_FILE=path.join(__dirname,'pairing-token');
-let token=process.env.X96_TOKEN||'';
-if(!token){try{token=fs.readFileSync(TOKEN_FILE,'utf8').trim()}catch(_){}}
-if(!token){token=crypto.randomBytes(24).toString('hex');try{fs.writeFileSync(TOKEN_FILE,token,{mode:0o600})}catch(_){};console.log('PAIRING TOKEN (keep private): '+token)}
-const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
-const send=(res,status,obj)=>{res.writeHead(status,headers);res.end(JSON.stringify(obj))};
-function rootCmd(line,timeout=6000){return new Promise(resolve=>execFile('su',['-c',line],{timeout,maxBuffer:1048576},(e,out,err)=>resolve({ok:!e,output:String(out||'').trim(),error:e?String(err||e.message).trim():''})))}
-const getprop=k=>rootCmd('getprop '+k).then(x=>x.output);
-async function overview(){const keys=['ro.product.model','ro.build.version.release','ro.build.display.id','ro.board.platform','ro.product.cpu.abi'];const vals=await Promise.all(keys.map(getprop));return Object.fromEntries(keys.map((k,i)=>[k,vals[i]]))}
-async function diagnostics(){const [mem,disk,uptime,thermal]=await Promise.all([rootCmd('cat /proc/meminfo'),rootCmd('df -h /data'),rootCmd('cat /proc/uptime'),rootCmd('for f in /sys/class/thermal/thermal_zone*/temp; do [ -r "$f" ] && echo "$f: $(cat "$f")"; done')]);return {memory:mem.output,storage:disk.output,uptime:uptime.output,thermal:thermal.output}}
-const server=http.createServer(async(req,res)=>{
- const url=new URL(req.url,'http://localhost');
- if(req.method==='GET'&&!url.pathname.startsWith('/api/')&&url.pathname!=='/health'){
-  const rel=url.pathname==='/'?'index.html':decodeURIComponent(url.pathname.slice(1)),target=path.resolve(ROOT,rel);
-  if(!target.startsWith(ROOT+path.sep))return send(res,403,{error:'Forbidden'});
-  return fs.readFile(target,(e,data)=>{if(e){res.writeHead(404);return res.end('Not found')}const ext=path.extname(target),types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json'};res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(data)});
- }
- if(url.pathname==='/health'&&req.method==='GET')return send(res,200,{ok:true,name:'X96 Slim bridge',version:1});
- if(!['/api/overview','/api/diagnostics','/api/apps'].includes(url.pathname))return send(res,404,{error:'Not found'});
- if(req.headers['x-x96-token']!==token)return send(res,401,{error:'Pairing token required'});
- try{
-  if(url.pathname==='/api/overview')return send(res,200,{ok:true,device:await overview()});
-  if(url.pathname==='/api/diagnostics')return send(res,200,{ok:true,diagnostics:await diagnostics()});
-  if(url.pathname==='/api/apps')return send(res,200,{ok:true,apps:await rootCmd('pm list packages -3')});
- }catch(e){return send(res,500,{error:String(e.message||e)})}
+/*
+ * X96 Slim local bridge
+ * - Same-origin dashboard/API on the private LAN
+ * - Read-only allowlisted commands only
+ * - Pairing token stored outside the served project directory
+ */
+const http = require('http');
+const os = require('os');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
+
+const PORT = Number(process.env.PORT || 8765);
+const ROOT = path.resolve(__dirname, '..');
+const INDEX_FILE = path.join(ROOT, 'index.html');
+const TOKEN_FILE = path.join(os.homedir(), '.x96-slim-token');
+
+function loadToken() {
+  let value = String(process.env.X96_TOKEN || '').trim();
+  if (value) {
+    if (value.length < 32) throw new Error('X96_TOKEN must be at least 32 characters.');
+    return value;
+  }
+  try { value = fs.readFileSync(TOKEN_FILE, 'utf8').trim(); } catch (_) { value = ''; }
+  if (!value) {
+    value = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(TOKEN_FILE, value + '\n', { mode: 0o600, flag: 'wx' });
+    console.log('A new pairing token was saved outside the web directory.');
+    console.log('PAIRING TOKEN (private; enter it on your iPhone): ' + value);
+  }
+  try { fs.chmodSync(TOKEN_FILE, 0o600); } catch (_) {}
+  return value;
+}
+const TOKEN = loadToken();
+
+function securityHeaders(contentType) {
+  return {
+    'Content-Type': contentType || 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"
+  };
+}
+function sendJson(res, status, data) {
+  res.writeHead(status, securityHeaders());
+  res.end(JSON.stringify(data));
+}
+function isAuthorized(req) {
+  const supplied = Buffer.from(String(req.headers['x-x96-token'] || ''), 'utf8');
+  const expected = Buffer.from(TOKEN, 'utf8');
+  return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
+}
+function rootCommand(command, timeoutMs) {
+  return new Promise(resolve => {
+    execFile('su', ['-c', command], {
+      timeout: timeoutMs || 7000,
+      maxBuffer: 1024 * 1024,
+      windowsHide: true
+    }, (error, stdout, stderr) => resolve({
+      ok: !error,
+      output: String(stdout || '').trim(),
+      error: error ? String(stderr || error.message || 'Command failed').trim() : ''
+    }));
+  });
+}
+async function getProperties() {
+  const keys = [
+    'ro.product.model',
+    'ro.build.version.release',
+    'ro.build.display.id',
+    'ro.board.platform',
+    'ro.product.cpu.abi',
+    'ro.hardware'
+  ];
+  const entries = await Promise.all(keys.map(async key => [key, await rootCommand('getprop ' + key)]));
+  const device = {};
+  const errors = [];
+  for (const [key, result] of entries) {
+    device[key] = result.output;
+    if (!result.ok) errors.push(result.error);
+  }
+  return { device, rootCommandOk: errors.length === 0, errors };
+}
+function numberFrom(text, pattern) {
+  const match = String(text || '').match(pattern);
+  return match ? Number(match[1]) : null;
+}
+async function getDiagnostics() {
+  const commands = await Promise.all([
+    rootCommand('cat /proc/meminfo'),
+    rootCommand('df -k /data'),
+    rootCommand('cat /proc/uptime'),
+    rootCommand('cat /proc/cpuinfo'),
+    rootCommand('for f in /sys/class/thermal/thermal_zone*/temp; do if [ -r "$f" ]; then printf "%s=" "$f"; cat "$f"; fi; done')
+  ]);
+  const [mem, disk, uptime, cpu, thermal] = commands;
+  const totalKb = numberFrom(mem.output, /^MemTotal:\s+(\d+)/m);
+  const freeKb = numberFrom(mem.output, /^MemFree:\s+(\d+)/m);
+  const availableKb = numberFrom(mem.output, /^MemAvailable:\s+(\d+)/m);
+  const diskLine = disk.output.split('\n').filter(Boolean).slice(-1)[0] || '';
+  const diskParts = diskLine.trim().split(/\s+/);
+  const uptimeSeconds = numberFrom(uptime.output, /^([\d.]+)/);
+  const cpuHardware = (cpu.output.match(/^(?:Hardware|Model name|Processor)\s*:\s*(.+)$/mi) || [])[1] || '';
+  const temperatures = thermal.output.split('\n').filter(Boolean).map(line => {
+    const parts = line.split('=');
+    const raw = Number(parts[1]);
+    return {
+      sensor: path.basename(parts[0] || 'thermal'),
+      celsius: Number.isFinite(raw) ? Math.round((raw > 1000 ? raw / 1000 : raw) * 10) / 10 : null
+    };
+  });
+  return {
+    memory: { totalKb, freeKb, availableKb, raw: mem.output },
+    storage: {
+      filesystem: diskParts[0] || '',
+      totalKb: diskParts[1] ? Number(diskParts[1]) : null,
+      usedKb: diskParts[2] ? Number(diskParts[2]) : null,
+      availableKb: diskParts[3] ? Number(diskParts[3]) : null,
+      usedPercent: diskParts[4] || '',
+      mount: diskParts[5] || '/data',
+      raw: disk.output
+    },
+    uptimeSeconds,
+    cpuHardware,
+    temperatures,
+    commandStatus: commands.map(result => result.ok),
+    errors: commands.filter(result => !result.ok).map(result => result.error)
+  };
+}
+async function getApps() {
+  const result = await rootCommand('pm list packages -3', 10000);
+  const packages = result.output.split('\n')
+    .map(line => line.replace(/^package:/, '').trim())
+    .filter(Boolean)
+    .sort();
+  return { ok: result.ok, count: packages.length, packages, error: result.error };
+}
+
+const server = http.createServer(async (req, res) => {
+  let url;
+  try { url = new URL(req.url, 'http://127.0.0.1'); }
+  catch (_) { return sendJson(res, 400, { error: 'Bad request URL' }); }
+
+  // Serve only the dashboard entry point; never expose bridge source or token files.
+  if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+    return fs.readFile(INDEX_FILE, (error, content) => {
+      if (error) return sendJson(res, 500, { error: 'Dashboard file is unavailable' });
+      res.writeHead(200, securityHeaders('text/html; charset=utf-8'));
+      res.end(content);
+    });
+  }
+  if (req.method === 'GET' && url.pathname === '/health') {
+    return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 2 });
+  }
+  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps'];
+  if (allowed.includes(url.pathname) && req.method !== 'GET') {
+    res.writeHead(405, Object.assign(securityHeaders(), { Allow: 'GET' }));
+    return res.end(JSON.stringify({ error: 'Method not allowed' }));
+  }
+  if (!allowed.includes(url.pathname)) return sendJson(res, 404, { error: 'Not found' });
+  if (!isAuthorized(req)) return sendJson(res, 401, { error: 'Pairing token missing or incorrect' });
+
+  try {
+    if (url.pathname === '/api/overview') {
+      const result = await getProperties();
+      return sendJson(res, 200, {
+        ok: true, device: result.device,
+        rootCommandOk: result.rootCommandOk, errors: result.errors
+      });
+    }
+    if (url.pathname === '/api/diagnostics') {
+      return sendJson(res, 200, { ok: true, diagnostics: await getDiagnostics() });
+    }
+    if (url.pathname === '/api/apps') {
+      return sendJson(res, 200, { ok: true, apps: await getApps() });
+    }
+  } catch (error) {
+    return sendJson(res, 500, { error: String(error.message || error) });
+  }
 });
-server.listen(PORT,'0.0.0.0',()=>console.log('X96 Slim bridge on '+PORT+'; LAN: '+Object.values(os.networkInterfaces()).flat().filter(x=>x&&x.family==='IPv4'&&!x.internal).map(x=>x.address).join(', ')));
+server.on('clientError', (_error, socket) => {
+  if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+});
+server.listen(PORT, '0.0.0.0', () => {
+  const addresses = Object.values(os.networkInterfaces()).flat()
+    .filter(item => item && item.family === 'IPv4' && !item.internal)
+    .map(item => item.address);
+  console.log('X96 Slim local bridge listening on port ' + PORT);
+  console.log('Open on the same Wi-Fi: http://<X96-LAN-IP>:' + PORT);
+  console.log('LAN addresses: ' + (addresses.join(', ') || 'not detected'));
+  console.log('Read-only API active; no arbitrary shell or firmware actions are exposed.');
+});
