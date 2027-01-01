@@ -86,6 +86,12 @@ async function main() {
     const wrongMethod = await request('GET', '/api/launch/youtube');
     assert.equal(wrongMethod.status, 405, 'app launch endpoint should require POST');
 
+    const betaWrongMethod = await request('GET', '/api/launch/smarttube-beta');
+    assert.equal(betaWrongMethod.status, 405, 'SmartTube beta key should resolve through the fixed launch map');
+
+    const fdroidWrongMethod = await request('GET', '/api/launch/smarttube-fdroid');
+    assert.equal(fdroidWrongMethod.status, 405, 'SmartTube F-Droid key should resolve through the fixed launch map');
+
     const unknownLaunch = await request('POST', '/api/launch/not-allowed');
     assert.equal(unknownLaunch.status, 404, 'unknown app launch should not be accepted');
 
