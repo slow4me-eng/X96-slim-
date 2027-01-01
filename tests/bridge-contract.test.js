@@ -19,6 +19,9 @@ assert.match(server, /settings put global /, 'experiment must apply only fixed v
 assert.match(server, /settings delete global /, 'experiment must restore previously unset animation keys');
 assert.match(server, /EXPERIMENT_STATE_FILE/, 'rollback state must persist outside the served web directory');
 assert.match(server, /\/api\/experiments/, 'authenticated experiment status endpoint must exist');
+assert.match(server, /async function getPerformanceSample\(\)/, 'read-only CPU performance sample must be implemented');
+assert.match(server, /\/api\/performance-sample/, 'performance sample API route must exist');
+assert.match(server, /sleep 1/, 'CPU sample must measure an interval rather than a single instant');
 assert.match(server, /device\.\*not found\|transport\|connection/, 'ADB should detect common transient transport failures');
 assert.match(server, /execFilePromise\('adb', \['connect', ADB_TARGET\], 8000\)/, 'ADB transport recovery should reconnect once before retrying the command');
 assert.match(server, /for \(const \[command, timeout\] of \[/, 'system diagnostics should execute rooted commands sequentially');
@@ -105,5 +108,7 @@ assert.match(html, /Restore original values/, 'dashboard should expose experimen
 assert.match(html, /async function loadExperiments\(/, 'dashboard should display live experiment and rollback state');
 assert.match(html, /setInterval\(\(\) =>/, 'optional live refresh should run while the paired page remains active');
 assert.match(html, /Export AI lab report/, 'dashboard should expose an AI handoff report');
+assert.match(html, /Run performance sample/, 'dashboard should expose a read-only CPU performance sampler');
+assert.match(html, /async function runPerformanceSample\(/, 'performance sampler should be wired to the dashboard');
 
 console.log('X96 bridge security and dashboard contract checks passed.');
