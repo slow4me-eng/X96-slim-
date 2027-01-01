@@ -393,7 +393,13 @@ async function loadPlaybackChecks() {
       p.defaultHomeActivity || 'No HOME activity reported',
       '',
       'VIDEO CODEC CONFIGURATION',
-      p.codecInventory || 'No readable media_codecs XML found'
+      p.codecInventory || 'No readable media_codecs XML found',
+      '',
+      'SMARTTUBE PACKAGE VERSION CHECK',
+      'Current stable: ' + (p.smartTubeStableVersion || 'not installed'),
+      'Current beta: ' + (p.smartTubeBetaVersion || 'not installed'),
+      'Current F-Droid: ' + (p.smartTubeFdroidVersion || 'not installed'),
+      'Legacy package ID: ' + (p.legacySmartTubeVersion || 'not installed')
     ].join('\n');
     log('[playback] Collected app version, home activity and read-only codec declarations.');
   } catch (error) {
