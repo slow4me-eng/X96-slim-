@@ -47,8 +47,8 @@ The boot script repeatedly checks the X96 ADB target (default 192.168.1.5:5555),
 
 - GET /api/overview - Android build, board platform, ABI and hardware properties
 - GET /api/diagnostics - memory, /data storage, uptime, CPU identification and readable thermal sensors
-- GET /api/apps - installed package names plus presence checks for YouTube TV, Projectivy Launcher, Kodi and Chrome
-- GET /api/playback - YouTube and Play Services versions, default HOME activity, declared AV1/VP9/H.264/HEVC decoder families, codec XML names, current SmartTube stable/beta/F-Droid versions, and legacy package version if present
+- GET /api/apps - installed package names, disabled package inventory and enabled/disabled state for tracked TV apps
+- GET /api/playback - YouTube and Play Services versions, default HOME activity, declared AV1/VP9/H.264/HEVC decoder families, codec XML names, Projectivy, Kodi and Chrome versions, current SmartTube stable/beta/F-Droid versions, and legacy package version if present
 - GET /api/playback-log - at most 100 filtered recent media/codec/network log lines, with URLs and YouTube video IDs redacted
 - GET /api/network - active IPv4 addresses, default route, Android DNS properties and Private DNS mode/hostname
 - GET /api/firmware-preflight - read-only build/device properties, device-tree model and named block partitions
