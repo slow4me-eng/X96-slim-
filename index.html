@@ -48,22 +48,22 @@
   <div class="sectionhead"><h3>Secure local pairing</h3><span class="tag">Same Wi-Fi only</span></div>
   <div class="card">
     <div class="notice" style="margin-top:0">
-      <strong>First-time setup on the X96 (no PC needed)</strong>
+      <strong>Recommended: run the bridge on your P30 Pro</strong>
       <ol style="padding-left:20px;margin:8px 0">
-        <li>Install Termux v0.118.0 or newer from <a href="https://f-droid.org/packages/com.termux/" target="_blank" rel="noopener" style="color:var(--cyan)">F-Droid</a> or <a href="https://github.com/termux/termux-app/releases/latest" target="_blank" rel="noopener" style="color:var(--cyan)">official GitHub releases</a>. Use one source consistently for Termux add-ons.</li>
-        <li>Open Termux on the TV box and run the command below.</li>
-        <li>Allow the Magisk root request when it appears. Keep Termux running.</li>
-        <li>Copy the pairing token from Termux, then open the LAN address printed there in iPhone Safari on the same Wi-Fi.</li>
+        <li>Install Termux on the P30 from <a href="https://github.com/termux/termux-app/releases/latest" target="_blank" rel="noopener" style="color:var(--cyan)">official GitHub releases</a>. No Termux installation is needed on the X96.</li>
+        <li>Keep the P30 and X96 on the same Wi-Fi. The X96 must remain reachable at 192.168.1.5:5555.</li>
+        <li>Run the command below. Approve the ADB authorization dialog on the TV if it appears, then approve the Magisk root prompt.</li>
+        <li>Copy the pairing token from Termux. Open the P30 LAN address printed there in iPhone Safari on the same Wi-Fi.</li>
       </ol>
-      <div class="metriclabel">One-line install and start command</div>
-      <div class="console" style="margin-top:7px">pkg update -y &amp;&amp; pkg install -y nodejs git &amp;&amp; if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" &amp;&amp; git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" &amp;&amp; cd "$HOME/x96-slim"; fi &amp;&amp; node bridge/server.js</div>
-      <div class="metriclabel" style="margin-top:12px">Update an existing installation</div>
-      <div class="console" style="margin-top:7px">cd ~/x96-slim &amp;&amp; git pull --ff-only &amp;&amp; node bridge/server.js</div>
-      <div class="muted" style="margin-top:7px">Optional auto-start after reboot uses Termux:Boot from the same signing source. Manual start is best for the first test.</div>
+      <div class="metriclabel">One-line install and start command (P30 Pro)</div>
+      <div class="console" style="margin-top:7px">pkg update -y &amp;&amp; pkg install -y nodejs android-tools git &amp;&amp; if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" &amp;&amp; git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" &amp;&amp; cd "$HOME/x96-slim"; fi &amp;&amp; adb connect 192.168.1.5:5555 &amp;&amp; X96_ADB_TARGET=192.168.1.5:5555 node bridge/server.js</div>
+      <div class="metriclabel" style="margin-top:12px">Start again after the first setup</div>
+      <div class="console" style="margin-top:7px">cd ~/x96-slim &amp;&amp; git pull --ff-only &amp;&amp; adb connect 192.168.1.5:5555 &amp;&amp; X96_ADB_TARGET=192.168.1.5:5555 node bridge/server.js</div>
+      <div class="muted" style="margin-top:7px">The P30 hosts the dashboard. Termux stays open while you use the controller; no files or extra apps are installed on the X96.</div>
     </div>
     <div class="metriclabel">Dashboard origin</div><div class="metric" id="originValue" style="font-size:15px">Loading…</div>
-    <div class="muted" id="originHelp" style="margin-top:5px">Open this page using the X96 local bridge address, not the public Render preview.</div>
-    <div class="field"><label class="metriclabel" for="pairToken">Pairing token printed by the bridge on the X96</label><input id="pairToken" type="password" placeholder="Paste the private 64-character token" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="muted" id="originHelp" style="margin-top:5px">Open the P30's local bridge address, not the public Render preview.</div>
+    <div class="field"><label class="metriclabel" for="pairToken">Pairing token printed by Termux on the P30</label><input id="pairToken" type="password" placeholder="Paste the private 64-character token" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="small-actions"><button class="btn" id="pairButton" onclick="connectBridge()">Pair & load device</button><button class="btn secondary" onclick="disconnectBridge()">Forget token</button></div>
     <div id="pairResult" class="notice">No token is stored. The token is kept in this tab's session only.</div>
     <div class="notice">Keep port 8765 on your private Wi-Fi. Do not configure router port forwarding or share the pairing token. This bridge currently has no write, flash, reset, or arbitrary-shell endpoint.</div>
@@ -537,10 +537,10 @@ async function refreshAll() {
 }
 $('originValue').textContent = location.origin;
 if (!isLocalBridgeOrigin()) {
-  $('originHelp').textContent = 'You are viewing the hosted preview. For device control, open the local address printed by the bridge on the X96.';
+  $('originHelp').textContent = 'You are viewing the hosted preview. For device control, open the P30's local address printed by the bridge.';
   $('originHelp').style.color = 'var(--amber)';
 } else {
-  $('originHelp').textContent = 'Local same-origin connection. API requests stay on this X96 bridge.';
+  $('originHelp').textContent = 'Local same-origin connection. API requests stay on this local bridge.';
   const stored = sessionStorage.getItem('x96-slim-token');
   if (stored) {
     $('pairToken').value = stored;
