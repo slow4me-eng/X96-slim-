@@ -24,9 +24,9 @@ The owner reports that Shorts play in YouTube for Android TV, long-form videos f
 
 - Live Android build, board platform, ABI and hardware properties
 - Memory, /data storage, uptime and readable thermal sensors
-- Full installed package inventory plus presence checks for YouTube TV, Projectivy, Kodi and Chrome
+- Full installed package inventory plus enabled/disabled status and presence checks for YouTube TV, Projectivy, Kodi, Chrome and SmartTube
 - Filtering package names in the dashboard
-- Read-only playback checks for YouTube TV and Google Play Services versions, default HOME handler, declared AV1/VP9/H.264/HEVC decoder families, codec declarations and all current/legacy SmartTube app versions
+- Read-only playback checks for YouTube TV, Play Services, Projectivy, Kodi, Chrome and SmartTube versions, default HOME handler, declared AV1/VP9/H.264/HEVC decoder families and codec declarations
 - On-demand filtered playback, codec and network-log capture for diagnosing long-video errors (URL/video-ID redaction; bounded output)
 - Network path inspection: IPv4 addresses, default route, DNS properties and Private DNS status
 - Network path inspection: IPv4 addresses, gateway route, DNS properties and Private DNS mode
