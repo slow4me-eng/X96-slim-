@@ -109,7 +109,7 @@ async function getDiagnostics() {
     const parts = line.split('=');
     const raw = Number(parts[1]);
     return {
-      sensor: path.basename(parts[0] || 'thermal'),
+      sensor: path.basename(path.dirname(parts[0] || 'thermal')),
       celsius: Number.isFinite(raw) ? Math.round((raw > 1000 ? raw / 1000 : raw) * 10) / 10 : null
     };
   });
@@ -132,12 +132,18 @@ async function getDiagnostics() {
   };
 }
 async function getApps() {
-  const result = await rootCommand('pm list packages -3', 10000);
+  const result = await rootCommand('pm list packages', 10000);
   const packages = result.output.split('\n')
     .map(line => line.replace(/^package:/, '').trim())
     .filter(Boolean)
     .sort();
-  return { ok: result.ok, count: packages.length, packages, error: result.error };
+  const tracked = [
+    { label: 'YouTube for Android TV', packageName: 'com.google.android.youtube.tv', purpose: 'Long-form playback' },
+    { label: 'Projectivy Launcher', packageName: 'com.spocky.projengmenu', purpose: 'Home screen' },
+    { label: 'Kodi', packageName: 'org.xbmc.kodi', purpose: 'Media library' },
+    { label: 'Chrome', packageName: 'com.android.chrome', purpose: 'Browser playback fallback' }
+  ].map(item => Object.assign({}, item, { installed: packages.includes(item.packageName) }));
+  return { ok: result.ok, count: packages.length, packages, tracked, error: result.error };
 }
 
 const server = http.createServer(async (req, res) => {
