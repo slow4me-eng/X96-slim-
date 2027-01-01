@@ -120,13 +120,21 @@ async function getProperties() {
     'ro.bootloader'
   ];
   const entries = await Promise.all(keys.map(async key => [key, await rootCommand('getprop ' + key)]));
+  const rootIdentity = await rootCommand('id -u');
   const device = {};
   const errors = [];
   for (const [key, result] of entries) {
     device[key] = result.output;
     if (!result.ok) errors.push(result.error);
   }
-  return { device, rootCommandOk: errors.length === 0, errors };
+  if (!rootIdentity.ok) errors.push(rootIdentity.error);
+  return {
+    device,
+    rootCommandOk: errors.length === 0,
+    rootVerified: rootIdentity.ok && rootIdentity.output.trim() === '0',
+    rootIdentity: rootIdentity.output,
+    errors
+  };
 }
 function numberFrom(text, pattern) {
   const match = String(text || '').match(pattern);
@@ -301,7 +309,10 @@ const server = http.createServer(async (req, res) => {
       const result = await getProperties();
       return sendJson(res, 200, {
         ok: true, device: result.device,
-        rootCommandOk: result.rootCommandOk, errors: result.errors
+        rootCommandOk: result.rootCommandOk,
+        rootVerified: result.rootVerified,
+        rootIdentity: result.rootIdentity,
+        errors: result.errors
       });
     }
     if (url.pathname === '/api/diagnostics') {
