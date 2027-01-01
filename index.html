@@ -189,8 +189,8 @@ async function connectBridge() {
       'BOOTLOADER: ' + (device['ro.bootloader'] || 'not reported'),
       'BUILD FINGERPRINT: ' + (device['ro.build.fingerprint'] || 'not reported')
     ].join('\n');
-    $('rootValue').textContent = result.rootCommandOk ? 'Available' : 'Check';
-    $('rootValue').style.color = result.rootCommandOk ? 'var(--green)' : 'var(--amber)';
+    $('rootValue').textContent = result.rootVerified ? 'Verified live' : 'Not verified';
+    $('rootValue').style.color = result.rootVerified ? 'var(--green)' : 'var(--amber)';
     setConnection(true, 'Device paired. Live read-only access is working.', 'good');
     log('[pair] Authenticated with local bridge at ' + location.origin + '.');
     await refreshAll();
