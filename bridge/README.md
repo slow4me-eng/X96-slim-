@@ -27,7 +27,7 @@ cd ~/x96-slim && adb connect 192.168.1.5:5555 && X96_ADB_TARGET=192.168.1.5:5555
 
 If the TV shows an ADB/RSA authorization prompt, approve this P30. It is a separate ADB client identity from Bugjaeger, so it may ask once even though Bugjaeger already connects. Then approve the Magisk root request.
 
-The bridge runs on the P30 and prints the P30's LAN address and a private pairing token. Open the printed `http://<P30-LAN-IP>:8765` address on the iPhone using the same Wi-Fi, then enter the token. The token is saved in `~/.x96-slim-token` inside Termux on the P30; retrieve it later with `cat ~/.x96-slim-token`.
+The bridge runs on the P30 and prints the P30's LAN address and a private pairing token. If Wi-Fi briefly drops, the bridge attempts one ADB reconnect when the next diagnostic/remote command encounters a transport failure. Open the printed `http://<P30-LAN-IP>:8765` address on the iPhone using the same Wi-Fi, then enter the token. The token is saved in `~/.x96-slim-token` inside Termux on the P30; retrieve it later with `cat ~/.x96-slim-token`.
 
 ### Optional: host directly on the X96
 
