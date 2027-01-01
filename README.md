@@ -22,6 +22,9 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 - Memory, /data storage, uptime and readable thermal sensors
 - Full installed package inventory plus presence checks for YouTube TV, Projectivy, Kodi and Chrome
 - Filtering package names in the dashboard
+- Read-only playback checks for YouTube TV and Google Play Services versions, default HOME handler and codec declarations
+- Read-only firmware preflight with device-tree model, build fingerprint, board properties and named partitions
+- Exporting a local JSON baseline snapshot to the iPhone before any changes
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
 
 The local bridge uses fixed, allowlisted read-only commands through Magisk su. There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
