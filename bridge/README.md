@@ -5,7 +5,7 @@ The bridge serves the dashboard and API from the same local origin. It is an exp
 ## Requirements
 
 - Android TV box with working Magisk root
-- Termux installed on the X96
+- Termux v0.118.0 or newer installed on the X96 from GitHub Releases or F-Droid (use one source consistently)
 - Node.js installed inside Termux
 - Repository files copied to ~/x96-slim
 
@@ -27,7 +27,7 @@ Paste the pairing token into the dashboard and tap Pair & load device. The page 
 
 - GET /api/overview - Android build, board platform, ABI and hardware properties
 - GET /api/diagnostics - memory, /data storage, uptime, CPU identification and readable thermal sensors
-- GET /api/apps - third-party package names
+- GET /api/apps - installed package names plus presence checks for YouTube TV, Projectivy Launcher, Kodi and Chrome
 
 GET /health is an unauthenticated liveness check and reveals no token or device details.
 
