@@ -11,6 +11,11 @@ assert.match(server, /crypto\.timingSafeEqual/, 'token checks should use constan
 assert.match(server, /url\.pathname === '\/' \|\| url\.pathname === '\/index\.html'/, 'only the dashboard entry point should be served');
 assert.match(server, /if \(!isAuthorized\(req\)\)/, 'API routes must require authentication');
 assert.match(server, /rootCommand\('id -u'\)/, 'live root status must verify the effective UID');
+assert.match(server, /pm list packages -d/, 'app inventory should identify disabled packages');
+assert.match(server, /disabledSet\.has\(item\.packageName\)/, 'disabled packages must not be launchable');
+assert.match(server, /projectivyVersion: commands\[8\]\.output/, 'launcher version should be reported');
+assert.match(server, /kodiVersion: commands\[9\]\.output/, 'Kodi version should be reported');
+assert.match(server, /chromeVersion: commands\[10\]\.output/, 'Chrome version should be reported');
 assert.match(server, /function shellQuote\(value\)/, 'ADB shell commands must be quoted as one remote argument');
 assert.match(server, /'shell', 'su -c ' \+ shellQuote\(command\)/, 'ADB must pass the complete command as one su -c argument');
 assert.match(server, /X96_ADB_TARGET/, 'the bridge must support running from the P30 over ADB');
@@ -71,6 +76,8 @@ assert.match(html, /baselineResult/, 'baseline export should provide a visible d
 assert.doesNotMatch(html, /link\.click\(\)/, 'baseline download must not rely on an automatic synthetic click');
 assert.match(html, /Keep requests sequential/, 'baseline collection should avoid flooding the TV box with parallel root commands');
 assert.match(html, /if \(item\.launchable\)/, 'only installed allowlisted apps should display launch controls');
+assert.match(html, /INSTALLED · DISABLED/, 'disabled packages must be visibly flagged');
+assert.match(html, /projectivyVersion/, 'playback panel should show launcher version');
 assert.match(html, /FOUND · VERIFY SOURCE/, 'legacy SmartTube app must be flagged for source verification');
 assert.match(html, /async function launchApp\(appId, button\)/, 'dashboard must have a user-triggered launch handler');
 
