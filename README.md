@@ -34,13 +34,16 @@ The owner reports that Shorts play in YouTube for Android TV, long-form videos f
 - User-triggered launch controls for allowlisted YouTube TV, Projectivy, Kodi, Chrome and current SmartTube package IDs
 - iPhone TV remote for arrows, Select, Back, Home, Menu, Play/Pause and volume
 - Legacy SmartTube package ID is flagged for source verification and is never launched
-- Exporting a local JSON baseline snapshot to the iPhone before any changes
+- Exporting a local JSON AI lab report with overview, diagnostics, apps, playback, network, firmware preflight, experiment state and the last filtered playback log
+- Optional 30-second live-health refresh while the local dashboard tab is open
+- Reversible UI animation experiment: records the three original Android global animation scales on the P30, applies a fixed 0.5x profile, verifies it, and exposes a restore action
 
-The local bridge uses fixed, allowlisted commands through Magisk su (directly on the X96 or via the P30's ADB client). Diagnostics are read-only. Its only state-changing actions are user-triggered launches of fixed allowlisted apps and fixed remote key events (D-pad, Home, Back, volume, Play/Pause). There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
+The local bridge uses fixed, allowlisted commands through Magisk su (directly on the X96 or via the P30's ADB client). Diagnostics are read-only. State-changing actions are limited to user-triggered launches of fixed allowlisted apps, fixed remote key events, and one reversible UI animation experiment. The experiment changes only three fixed Android global animation scales; it saves the exact original values on the P30 before applying 0.5x, validates the result, and keeps the rollback file if restoration is incomplete. It does not alter CPU/GPU clocks, drivers, firmware or partitions. There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
 
 ## Security model
 
 - The bridge binds to the private LAN on port 8765; do not use router port forwarding.
+- GET /api/experiments reports current animation scales and rollback state; POST /api/experiments/animations-half applies the fixed 0.5x profile; POST /api/experiments/animations-restore restores the saved values. All routes require the pairing token, POST actions reject request bodies, and no arbitrary command string is accepted.
 - The pairing token is 256-bit random data and is saved at ~/.x96-slim-token outside the served project directory with restrictive file permissions.
 - Only / and /index.html are served. Bridge source, hidden files and token files are not web-accessible.
 - API access requires X-X96-Token; token comparison uses a constant-time comparison.
@@ -77,9 +80,17 @@ For hands-off startup on the P30 after reboot, install Termux:Boot from the same
 
 The installed-package inventory can reveal the legacy SmartTube ID com.teamsmart.videomanager.tv. The project maintainer announced a signing-key security incident and a move to new package IDs in late 2025. The old ID may represent a genuine older installation or an untrusted repack; do not assume either without checking its source. Use only the official SmartTube project releases and do not update through APK mirror sites.
 
+## Experiment workflow
+
+1. Pair the dashboard and refresh a baseline.
+2. Export the AI lab report and attach the JSON here when you want ChatGPT to analyze the full device state.
+3. Run only one experiment at a time; compare responsiveness and readings before and after.
+4. Use Restore original values to roll back the half-speed UI experiment.
+5. The 30-second auto-refresh only updates the open browser tab. It does not stream data into ChatGPT or run when the browser is suspended.
+
 ## Firmware and codec research
 
-The official X96 Max Plus Ultra device page lists slimBOXtv 11.52 (1 May 2025) for S905X4/Mali-G31 MP2. Its 11.52 changelog entries are general system/app/launcher updates; they do not claim a YouTube long-form or decoder fix. The 11.50 notes add Wi-Fi Private DNS/IPv6 controls, and 11.23 adds Cloudflare DNS configuration. This makes collecting network/DNS evidence and playback logs a better next step than flashing on speculation. Official pages: https://slimboxtv.ru/x96max-plus-ultra/ and https://slimboxtv.ru/spisok_izmeneniy/.
+The official X96 Max Plus Ultra device page still lists slimBOXtv 11.52 (1 May 2025) for S905X4/Mali-G31 MP2. A separate mainline Linux project explicitly lists the X96 Max Plus Ultra (S905X4, 100M Ethernet) among tested Amlogic TV boxes and documents Debian/Ubuntu images booting with the vendor U-Boot; this is a promising external-media Linux trial, not an Android firmware replacement. Its documented boot flow still requires a reset/update-button method for normal USB/SD boot, so do not run any reboot update, recovery, or boot commands until we verify the exact board and a recovery route. Its 11.52 changelog entries are general system/app/launcher updates; they do not claim a YouTube long-form or decoder fix. The 11.50 notes add Wi-Fi Private DNS/IPv6 controls, and 11.23 adds Cloudflare DNS configuration. This makes collecting network/DNS evidence and playback logs a better next step than flashing on speculation. Official pages: https://slimboxtv.ru/x96max-plus-ultra/ and https://slimboxtv.ru/spisok_izmeneniy/.
 
 Codec reports for S905X4-based boxes are not fully consistent: a review of the related X96 X4 reported AV1 playback issues with its firmware, while a different S905X4 device review reported AV1 playback working. These are not tests of this exact X96 Max Plus Ultra firmware. This is why the dashboard reports codec declarations and runtime logs instead of assuming silicon capability guarantees the active firmware path.
 
