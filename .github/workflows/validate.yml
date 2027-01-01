@@ -18,3 +18,5 @@ jobs:
         run: test -s index.html
       - name: Check bridge security contract
         run: node tests/bridge-contract.test.js
+      - name: Check Termux boot script syntax
+        run: sh -n bridge/termux-boot/start-x96-bridge
