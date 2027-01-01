@@ -104,6 +104,21 @@ async function main() {
     const wrongApiMethod = await request('POST', '/api/overview');
     assert.equal(wrongApiMethod.status, 405, 'read-only API must reject POST');
 
+    const unknownRemote = await request('POST', '/api/remote/arbitrary', { 'X-X96-Token': token });
+    assert.equal(unknownRemote.status, 404, 'unknown remote actions must be rejected');
+
+    const remoteWithoutToken = await request('POST', '/api/remote/home');
+    assert.equal(remoteWithoutToken.status, 401, 'remote actions must require pairing authentication');
+
+    const remoteWrongMethod = await request('GET', '/api/remote/home');
+    assert.equal(remoteWrongMethod.status, 405, 'remote actions should require POST');
+
+    const remoteBody = await request('POST', '/api/remote/home', {
+      'X-X96-Token': token,
+      'Content-Type': 'text/plain'
+    }, 'arbitrary');
+    assert.equal(remoteBody.status, 413, 'remote actions must reject request bodies');
+
     console.log('X96 bridge HTTP integration tests passed.');
   } finally {
     child.kill('SIGTERM');
