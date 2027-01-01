@@ -71,6 +71,9 @@
   <div class="card"><div class="actions"><button class="btn secondary" onclick="loadDiagnostics()" id="diagButton" disabled>Refresh diagnostics</button><button class="btn secondary" onclick="loadApps()" id="appsButton" disabled>List installed apps</button><button class="btn secondary" onclick="loadPlaybackChecks()" id="playbackButton" disabled>Inspect YouTube path</button><button class="btn secondary" onclick="exportBaseline()" id="exportButton" disabled>Save baseline JSON</button></div>
     <div id="diagOutput" class="console" style="margin-top:12px">Pair the X96 to retrieve memory, storage, thermal and uptime readings.</div>
     <div id="playbackOutput" class="console" style="margin-top:12px">YouTube version, Play Services, home activity and hardware codec checks will appear here.</div>
+    <div class="small-actions"><button class="btn secondary" onclick="capturePlaybackLog()" id="playbackLogButton" disabled>Capture last playback errors</button></div>
+    <div class="muted" style="margin-top:7px">Reproduce the failed long-form video first, then capture. Only matching codec/player log lines are returned; full system logs are not exposed.</div>
+    <div id="playbackLogOutput" class="console" style="margin-top:10px">No playback log captured in this session.</div>
   </div>
 </section>
 <section class="section hidden" id="appsSection">
@@ -140,6 +143,7 @@ function setConnection(connected, message, kind) {
   $('diagButton').disabled = !connected;
   $('appsButton').disabled = !connected;
   $('playbackButton').disabled = !connected;
+  $('playbackLogButton').disabled = !connected;
   $('firmwareButton').disabled = !connected;
   $('exportButton').disabled = !connected;
   $('pairResult').textContent = message;
@@ -315,6 +319,23 @@ function filterApps() {
     empty.className = 'muted';
     empty.textContent = 'No matching packages.';
     list.appendChild(empty);
+  }
+}
+async function capturePlaybackLog() {
+  if (!sessionToken) return;
+  $('playbackLogButton').disabled = true;
+  $('playbackLogButton').textContent = 'Collecting…';
+  try {
+    const result = await api('/api/playback-log');
+    const capture = result.playbackLog || {};
+    $('playbackLogOutput').textContent = capture.output || 'No matching playback/codec messages found in the recent log buffer.';
+    log('[playback] Captured ' + (capture.lines || 0) + ' filtered log lines.');
+  } catch (error) {
+    $('playbackLogOutput').textContent = 'Capture failed: ' + error.message;
+    log('[playback] Log capture failed: ' + error.message);
+  } finally {
+    $('playbackLogButton').disabled = false;
+    $('playbackLogButton').textContent = 'Capture last playback errors';
   }
 }
 async function launchApp(appId, button) {
