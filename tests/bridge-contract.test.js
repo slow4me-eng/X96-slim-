@@ -11,6 +11,9 @@ assert.match(server, /crypto\.timingSafeEqual/, 'token checks should use constan
 assert.match(server, /url\.pathname === '\/' \|\| url\.pathname === '\/index\.html'/, 'only the dashboard entry point should be served');
 assert.match(server, /if \(!isAuthorized\(req\)\)/, 'API routes must require authentication');
 assert.match(server, /rootCommand\('id -u'\)/, 'live root status must verify the effective UID');
+assert.match(server, /dumpsys cpuinfo \| head -n 20/, 'performance diagnostics should collect a bounded CPU snapshot');
+assert.match(server, /cpuProcesses: cpuProcesses\.output/, 'CPU snapshot must be returned to the dashboard');
+assert.match(html, /TOP CPU CONSUMERS \(SNAPSHOT\)/, 'dashboard should display CPU consumer snapshot');
 assert.match(server, /pm list packages -d/, 'app inventory should identify disabled packages');
 assert.match(server, /disabledSet\.has\(item\.packageName\)/, 'disabled packages must not be launchable');
 assert.match(server, /projectivyVersion: commands\[8\]\.output/, 'launcher version should be reported');
