@@ -181,10 +181,10 @@ async function getApps() {
     .filter(Boolean)
     .sort();
   const tracked = [
-    { label: 'YouTube for Android TV', packageName: 'com.google.android.youtube.tv', purpose: 'Long-form playback' },
-    { label: 'Projectivy Launcher', packageName: 'com.spocky.projengmenu', purpose: 'Home screen' },
-    { label: 'Kodi', packageName: 'org.xbmc.kodi', purpose: 'Media library' },
-    { label: 'Chrome', packageName: 'com.android.chrome', purpose: 'Browser playback fallback' }
+    { id: 'youtube', label: 'YouTube for Android TV', packageName: 'com.google.android.youtube.tv', purpose: 'Long-form playback' },
+    { id: 'projectivy', label: 'Projectivy Launcher', packageName: 'com.spocky.projengmenu', purpose: 'Home screen' },
+    { id: 'kodi', label: 'Kodi', packageName: 'org.xbmc.kodi', purpose: 'Media library' },
+    { id: 'chrome', label: 'Chrome', packageName: 'com.android.chrome', purpose: 'Browser playback fallback' }
   ].map(item => Object.assign({}, item, { installed: packages.includes(item.packageName) }));
   return { ok: result.ok, count: packages.length, packages, tracked, error: result.error };
 }
@@ -242,11 +242,29 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 2 });
   }
   const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/firmware-preflight'];
+  const launchPackages = {
+    youtube: 'com.google.android.youtube.tv',
+    projectivy: 'com.spocky.projengmenu',
+    kodi: 'org.xbmc.kodi',
+    chrome: 'com.android.chrome'
+  };
+  const launchMatch = url.pathname.match(/^\/api\/launch\/([a-z]+)$/);
+  const launchId = launchMatch ? launchMatch[1] : '';
+  const isLaunchRoute = Boolean(launchId && Object.prototype.hasOwnProperty.call(launchPackages, launchId));
+
   if (allowed.includes(url.pathname) && req.method !== 'GET') {
     res.writeHead(405, Object.assign(securityHeaders(), { Allow: 'GET' }));
     return res.end(JSON.stringify({ error: 'Method not allowed' }));
   }
-  if (!allowed.includes(url.pathname)) return sendJson(res, 404, { error: 'Not found' });
+  if (isLaunchRoute && req.method !== 'POST') {
+    res.writeHead(405, Object.assign(securityHeaders(), { Allow: 'POST' }));
+    return res.end(JSON.stringify({ error: 'Method not allowed' }));
+  }
+  if (isLaunchRoute && (Number(req.headers['content-length'] || 0) > 0 || req.headers['transfer-encoding'])) {
+    res.writeHead(413, Object.assign(securityHeaders(), { Connection: 'close' }));
+    return res.end(JSON.stringify({ error: 'Request body not accepted' }));
+  }
+  if (!allowed.includes(url.pathname) && !isLaunchRoute) return sendJson(res, 404, { error: 'Not found' });
   if (!isAuthorized(req)) return sendJson(res, 401, { error: 'Pairing token missing or incorrect' });
 
   try {
@@ -268,6 +286,17 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/firmware-preflight') {
       return sendJson(res, 200, { ok: true, preflight: await getFirmwarePreflight() });
+    }
+    if (isLaunchRoute) {
+      const packageName = launchPackages[launchId];
+      const launch = await rootCommand('monkey -p ' + packageName + ' 1', 12000);
+      return sendJson(res, launch.ok ? 200 : 500, {
+        ok: launch.ok,
+        app: launchId,
+        packageName,
+        output: launch.output,
+        error: launch.error
+      });
     }
   } catch (error) {
     return sendJson(res, 500, { error: String(error.message || error) });
