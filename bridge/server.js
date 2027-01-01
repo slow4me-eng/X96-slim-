@@ -206,6 +206,17 @@ async function getPlaybackChecks() {
   };
 }
 
+async function getPlaybackLog() {
+  const result = await rootCommand(
+    "logcat -d -t 800 -v time | grep -Ei 'MediaCodec|CCodec|OMX|ExoPlayer|YouTube|ytplayer|Widevine|Drm|Codec2|ACodec' | tail -n 100",
+    15000
+  );
+  const safeOutput = result.output
+    .replace(/https?:\/\/\S+/gi, '[URL REDACTED]')
+    .replace(/([?&]v=)[A-Za-z0-9_-]{6,}/gi, '$1[ID REDACTED]');
+  return { ok: result.ok, lines: safeOutput ? safeOutput.split('\n').length : 0, output: safeOutput, error: result.error };
+}
+
 async function getFirmwarePreflight() {
   const properties = await getProperties();
   const [deviceTreeModel, partitionMap] = await Promise.all([
@@ -241,7 +252,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/health') {
     return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 3 });
   }
-  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/firmware-preflight'];
+  const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/playback-log', '/api/firmware-preflight'];
   const launchPackages = {
     youtube: 'com.google.android.youtube.tv',
     projectivy: 'com.spocky.projengmenu',
@@ -283,6 +294,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/playback') {
       return sendJson(res, 200, { ok: true, playback: await getPlaybackChecks() });
+    }
+    if (url.pathname === '/api/playback-log') {
+      return sendJson(res, 200, { ok: true, playbackLog: await getPlaybackLog() });
     }
     if (url.pathname === '/api/firmware-preflight') {
       return sendJson(res, 200, { ok: true, preflight: await getFirmwarePreflight() });
