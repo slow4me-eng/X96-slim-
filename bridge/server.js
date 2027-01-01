@@ -317,14 +317,18 @@ async function getNetworkDiagnostics() {
     'ip route show default 2>&1',
     "getprop | grep -E '^\\[net\\.dns[0-9]+\\]'",
     'settings get global private_dns_mode 2>&1',
-    'settings get global private_dns_specifier 2>&1'
-  ]) commands.push(await rootCommand(command, 7000));
+    'settings get global private_dns_specifier 2>&1',
+    'ping -c 1 -W 2 youtubei.googleapis.com 2>&1 || true',
+    'ping -c 1 -W 2 googlevideo.com 2>&1 || true'
+  ]) commands.push(await rootCommand(command, 6000));
   return {
     addresses: commands[0].output,
     defaultRoute: commands[1].output,
     dnsProperties: commands[2].output,
     privateDnsMode: commands[3].output,
     privateDnsSpecifier: commands[4].output,
+    youtubeApiProbe: commands[5].output,
+    videoCdnProbe: commands[6].output,
     commandStatus: commands.map(result => result.ok),
     errors: commands.filter(result => !result.ok).map(result => result.error)
   };
