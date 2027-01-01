@@ -16,6 +16,14 @@ const PORT = Number(process.env.PORT || 8765);
 const ROOT = path.resolve(__dirname, '..');
 const INDEX_FILE = path.join(ROOT, 'index.html');
 const TOKEN_FILE = path.join(os.homedir(), '.x96-slim-token');
+const ADB_TARGET = String(process.env.X96_ADB_TARGET || '').trim();
+if (ADB_TARGET) {
+  const match = ADB_TARGET.match(/^((?:\d{1,3}\.){3}\d{1,3}):(\d{1,5})$/);
+  const port = match ? Number(match[2]) : 0;
+  if (!match || !isPrivateIPv4(match[1]) || port < 1 || port > 65535) {
+    throw new Error('X96_ADB_TARGET must be a private IPv4 address and TCP port, e.g. 192.168.1.5:5555');
+  }
+}
 
 function loadToken() {
   let value = String(process.env.X96_TOKEN || '').trim();
@@ -94,7 +102,11 @@ function isAuthorized(req) {
 }
 function rootCommand(command, timeoutMs) {
   return new Promise(resolve => {
-    execFile('su', ['-c', command], {
+    const executable = ADB_TARGET ? 'adb' : 'su';
+    const args = ADB_TARGET
+      ? ['-s', ADB_TARGET, 'shell', 'su', '-c', command]
+      : ['-c', command];
+    execFile(executable, args, {
       timeout: timeoutMs || 7000,
       maxBuffer: 1024 * 1024,
       windowsHide: true
@@ -104,6 +116,26 @@ function rootCommand(command, timeoutMs) {
       error: error ? String(stderr || error.message || 'Command failed').trim() : ''
     }));
   });
+}
+function execFilePromise(executable, args, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    execFile(executable, args, {
+      timeout: timeoutMs || 10000,
+      maxBuffer: 256 * 1024,
+      windowsHide: true
+    }, (error, stdout, stderr) => {
+      if (error) return reject(new Error(String(stderr || error.message || 'Command failed').trim()));
+      resolve(String(stdout || '').trim());
+    });
+  });
+}
+async function ensureAdbConnection() {
+  if (!ADB_TARGET) return;
+  await execFilePromise('adb', ['connect', ADB_TARGET], 12000);
+  const state = await execFilePromise('adb', ['-s', ADB_TARGET, 'get-state'], 8000);
+  if (state !== 'device') throw new Error('ADB target did not reach device state: ' + state);
+  console.log('ADB connected to X96 at ' + ADB_TARGET + '.');
+  console.log('If the X96 displays an RSA debugging prompt, approve this P30 connection on the TV.');
 }
 async function getProperties() {
   const keys = [
@@ -377,10 +409,29 @@ const server = http.createServer(async (req, res) => {
 server.on('clientError', (_error, socket) => {
   if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
 });
-server.listen(PORT, '0.0.0.0', () => {
-  const addresses = localAddresses.filter(address => address.indexOf(':') === -1);
-  console.log('X96 Slim local bridge listening on port ' + PORT);
-  console.log('Open on the same Wi-Fi: http://<X96-LAN-IP>:' + PORT);
-  console.log('LAN addresses: ' + (addresses.join(', ') || 'not detected'));
-  console.log('Diagnostics are read-only; fixed app-launch and remote-key actions are enabled. No arbitrary shell or firmware actions are exposed.');
-});
+async function startBridge() {
+  try {
+    await ensureAdbConnection();
+  } catch (error) {
+    console.error('Could not connect to the X96 over ADB: ' + error.message);
+    console.error('Check that the X96 is online and the ADB target address/port is correct.');
+    process.exitCode = 1;
+    return;
+  }
+  server.listen(PORT, '0.0.0.0', () => {
+    const addresses = localAddresses.filter(address => address.indexOf(':') === -1);
+    console.log('X96 Slim bridge listening on port ' + PORT);
+    console.log('Execution mode: ' + (ADB_TARGET ? 'P30 -> X96 over ADB (' + ADB_TARGET + ')' : 'local X96 root'));
+    console.log('Open on the same Wi-Fi: http://<BRIDGE-HOST-LAN-IP>:' + PORT);
+    console.log('Bridge-host LAN addresses: ' + (addresses.join(', ') || 'not detected'));
+    console.log('Diagnostics are read-only; fixed app-launch and remote-key actions are enabled. No arbitrary shell or firmware actions are exposed.');
+    if (ADB_TARGET) {
+      rootCommand('id -u', 12000).then(result => {
+        console.log(result.ok && result.output === '0'
+          ? 'Remote Magisk root verified on the X96.'
+          : 'Remote root not yet verified. Approve the Magisk request on the X96, then pair and refresh.');
+      });
+    }
+  });
+}
+startBridge();
