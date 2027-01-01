@@ -71,7 +71,7 @@ The original local-X96 mode remains supported: install Termux and Node.js on the
 
 ## Optional automatic start
 
-For hands-off startup after reboot, install Termux:Boot from the same source as Termux (official project: https://github.com/termux/termux-boot), open Termux:Boot once, then in Termux run: mkdir -p ~/.termux/boot && cp ~/x96-slim/bridge/termux-boot/start-x96-bridge ~/.termux/boot/start-x96-bridge && chmod +x ~/.termux/boot/start-x96-bridge. The script starts the bridge and writes its private runtime log to ~/.x96-slim-bridge.log. This is optional; first verify the bridge works with a manual start.
+For hands-off startup on the P30 after reboot, install Termux:Boot from the same signing source as Termux (official project: https://github.com/termux/termux-boot), open Termux:Boot once, then in P30 Termux run: mkdir -p ~/.termux/boot && cp ~/x96-slim/bridge/termux-boot/start-x96-bridge ~/.termux/boot/start-x96-bridge && chmod +x ~/.termux/boot/start-x96-bridge. The script retries the saved X96 ADB target (default 192.168.1.5:5555) until reachable, then starts the P30-hosted bridge and logs to ~/.x96-slim-bridge.log. This is optional; first verify a manual start. If the X96 IP/port changes, edit X96_ADB_TARGET in the boot script before using it.
 
 ## SmartTube security note
 
