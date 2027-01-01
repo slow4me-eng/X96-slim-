@@ -350,7 +350,7 @@ async function capturePlaybackLog() {
     const result = await api('/api/playback-log');
     const capture = result.playbackLog || {};
     lastPlaybackLog = Object.assign({capturedAt:new Date().toISOString()}, capture);
-    $('playbackLogOutput').textContent = capture.output || 'No matching playback/codec messages found in the recent log buffer.';
+    $('playbackLogOutput').textContent = capture.output || (capture.error ? 'Log read failed: ' + capture.error : 'No matching playback/codec/network messages found in the recent log buffer.');
     log('[playback] Captured ' + (capture.lines || 0) + ' filtered log lines.');
   } catch (error) {
     $('playbackLogOutput').textContent = 'Capture failed: ' + error.message;
