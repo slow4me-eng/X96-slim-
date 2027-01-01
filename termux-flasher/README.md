@@ -2,7 +2,7 @@
 
 This is a **native ARM64 Android/Termux port experiment** based on the MIT-licensed ADNL implementation in [srkraut/Amlogic-Flash](https://github.com/srkraut/Amlogic-Flash).
 
-It is intended for a rooted ARM64 Android phone acting as USB host, with an Amlogic S905X4 box connected to its OTG port.
+It is intended for a rooted ARM64 Android phone acting as USB host, with an Amlogic S905X4 box connected to its OTG port. The repository CI checks the host build and attempts a native Android ARM64 cross-build.
 
 ## What it can do
 
