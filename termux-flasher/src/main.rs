@@ -3,7 +3,7 @@ mod image;
 mod job;
 mod usb;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use image::{AmlImage, human};
 use job::{Event, FlashOptions, Level};
 use std::path::PathBuf;
@@ -42,22 +42,7 @@ fn usage() {
     println!("  devices                           list USB devices visible to libusb");
     println!("  probe                             identify ADNL device; makes no changes");
     println!("  check <image.img>                 validate image and plan for super only");
-    println!("  flash <image.img> --confirm X96MAXPLUSULTRA");
-    println!("                                    write super only; CRC/SHA checks are mandatory");
-}
-
-fn parts_or_default(args: &[String]) -> Result<Vec<String>> {
-    let parts: Vec<String> = args.iter()
-        .filter_map(|s| s.strip_prefix("--part=").map(str::to_string))
-        .collect();
-    if args.iter().any(|s| s == "--part") {
-        bail!("use --part=super (only super is enabled in this lab build)");
-    }
-    let parts = if parts.is_empty() { vec!["super".to_string()] } else { parts };
-    if parts.len() != 1 || parts[0] != "super" {
-        bail!("this lab build only permits writing the super partition");
-    }
-    Ok(parts)
+    println!("  flash                            DISABLED until exact firmware and board are verified");
 }
 
 fn inspect(path: &PathBuf) -> Result<()> {
@@ -121,27 +106,8 @@ fn run() -> Result<()> {
             let parts = vec!["super".to_string()];
             check(&PathBuf::from(&args[1]), &parts)
         }
-        Some("flash") if args.len() >= 4 => {
-            let path = PathBuf::from(&args[1]);
-            let confirm = args.windows(2).any(|w| w[0] == "--confirm" && w[1] == "X96MAXPLUSULTRA");
-            if !confirm {
-                bail!("flash blocked: add --confirm X96MAXPLUSULTRA only after the image and exact board revision have been checked");
-            }
-            let parts = parts_or_default(&args[2..])?;
-            let img = Arc::new(AmlImage::open(&path).context("opening firmware image")?);
-            let sink = sink();
-            job::run(
-                img,
-                FlashOptions {
-                    partitions: parts,
-                    precheck: true,
-                    reboot: true,
-                    wait_for_device: Duration::from_secs(600),
-                    probe_only: false,
-                },
-                Arc::new(AtomicBool::new(false)),
-                &*sink,
-            )
+        Some("flash") => {
+            bail!("flashing is deliberately disabled in this build: first verify the exact X96 board revision and inspect the official firmware image. No partition writes are permitted.");
         }
         _ => {
             usage();
