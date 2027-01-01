@@ -21,7 +21,7 @@ Then start the bridge:
 
 cd ~/x96-slim && node bridge/server.js
 
-Approve the Magisk root prompt if one appears. On first start, the bridge generates a 256-bit pairing token and saves it to ~/.x96-slim-token in the Termux home directory, outside the web-served project. The terminal prints the token once when generated. Keep it private.
+Approve the Magisk root prompt if one appears. On first start, the bridge generates a 256-bit pairing token and saves it to ~/.x96-slim-token in the Termux home directory, outside the web-served project. The terminal prints the token once when generated. Keep it private. If the bridge has already been started before and the token is not known, retrieve it locally in Termux with: cat ~/.x96-slim-token.
 
 The terminal also prints the X96 LAN address. On the iPhone, join the same trusted Wi-Fi network and open http://<X96-LAN-IP>:8765.
 
