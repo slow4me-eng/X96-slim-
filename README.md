@@ -25,7 +25,8 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 - Read-only playback checks for YouTube TV and Google Play Services versions, default HOME handler and codec declarations
 - On-demand filtered playback-log capture for diagnosing long-video errors (URL/video-ID redaction; bounded output)
 - Read-only firmware preflight with device-tree model, build fingerprint, board properties and named partitions
-- User-triggered launch controls for the allowlisted YouTube TV, Projectivy, Kodi and Chrome apps
+- User-triggered launch controls for allowlisted YouTube TV, Projectivy, Kodi, Chrome and current SmartTube package IDs
+- Legacy SmartTube package ID is flagged for source verification and is never launched
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
 
@@ -53,6 +54,10 @@ The bridge has not yet been installed or tested on the physical X96. Do not trea
 ## Optional automatic start
 
 For hands-off startup after reboot, install Termux:Boot from the same source as Termux (official project: https://github.com/termux/termux-boot), open Termux:Boot once, then in Termux run: mkdir -p ~/.termux/boot && cp ~/x96-slim/bridge/termux-boot/start-x96-bridge ~/.termux/boot/start-x96-bridge && chmod +x ~/.termux/boot/start-x96-bridge. The script starts the bridge and writes its private runtime log to ~/.x96-slim-bridge.log. This is optional; first verify the bridge works with a manual start.
+
+## SmartTube security note
+
+The installed-package inventory can reveal the legacy SmartTube ID com.teamsmart.videomanager.tv. The project maintainer announced a signing-key security incident and a move to new package IDs in late 2025. The old ID may represent a genuine older installation or an untrusted repack; do not assume either without checking its source. Use only the official SmartTube project releases and do not update through APK mirror sites.
 
 ## Firmware research
 
