@@ -104,6 +104,9 @@ async function main() {
     const wrongApiMethod = await request('POST', '/api/overview');
     assert.equal(wrongApiMethod.status, 405, 'read-only API must reject POST');
 
+    const networkWrongMethod = await request('POST', '/api/network');
+    assert.equal(networkWrongMethod.status, 405, 'network diagnostics must remain read-only');
+
     const unknownRemote = await request('POST', '/api/remote/arbitrary', { 'X-X96-Token': token });
     assert.equal(unknownRemote.status, 404, 'unknown remote actions must be rejected');
 
