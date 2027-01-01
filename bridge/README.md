@@ -46,6 +46,7 @@ The boot script runs the Node bridge and appends its output to ~/.x96-slim-bridg
 - GET /api/apps - installed package names plus presence checks for YouTube TV, Projectivy Launcher, Kodi and Chrome
 - GET /api/playback - YouTube and Play Services versions, default HOME activity, declared AV1/VP9/H.264/HEVC decoder families, codec XML names, current SmartTube stable/beta/F-Droid versions, and legacy package version if present
 - GET /api/playback-log - at most 100 filtered recent media/codec/network log lines, with URLs and YouTube video IDs redacted
+- GET /api/network - active IPv4 addresses, default route, Android DNS properties and Private DNS mode/hostname
 - GET /api/firmware-preflight - read-only build/device properties, device-tree model and named block partitions
 - POST /api/launch/youtube, /projectivy, /kodi, /chrome or current SmartTube IDs - launches only a fixed package from the allowlist; request body is rejected
 - POST /api/remote/up, down, left, right, ok, enter, back, home, menu, playpause, volumeup, volumedown or mute - sends a fixed Android key code; body rejected, token required
