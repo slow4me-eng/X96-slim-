@@ -28,6 +28,9 @@ assert.doesNotMatch(server, /endsWith\(['"]\.local['"]\)/, 'do not trust arbitra
 assert.match(server, /\/api\/firmware-preflight/, 'read-only firmware preflight endpoint should exist');
 assert.match(server, /\/api\/playback/, 'read-only playback endpoint should exist');
 assert.match(server, /\/api\/playback-log/, 'filtered playback log endpoint should exist');
+assert.match(server, /\/api\/network/, 'network diagnostics endpoint should exist');
+assert.match(server, /getNetworkDiagnostics/, 'network diagnostics implementation should exist');
+assert.match(server, /private_dns_mode/, 'network diagnostics should inspect Android Private DNS mode');
 assert.match(server, /logcat -d -t 800/, 'playback log must be limited to a recent bounded buffer');
 assert.match(server, /tail -n 100/, 'playback log output must be capped');
 assert.match(server, /URL REDACTED/, 'playback log must redact URLs');
@@ -58,6 +61,7 @@ assert.match(html, /No Termux installation is needed on the X96/, 'dashboard mus
 assert.match(html, /sessionStorage\.setItem\('x96-slim-token'/, 'token should be stored only for the current tab session');
 assert.match(html, /async function exportBaseline\(/, 'baseline export control should be functional');
 assert.match(html, /const playback = await api\('\/api\/playback'\)/, 'baseline export should include playback diagnostics');
+assert.match(html, /const network = await api\('\/api\/network'\)/, 'baseline export should include network and DNS diagnostics');
 assert.match(html, /const firmwarePreflight = await api\('\/api\/firmware-preflight'\)/, 'baseline export should include firmware identity preflight');
 assert.match(html, /lastPlaybackLog/, 'baseline export should include a captured playback log when available');
 assert.match(html, /baselineResult/, 'baseline export should provide a visible download link for mobile Safari');
