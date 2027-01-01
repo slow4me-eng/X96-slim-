@@ -308,6 +308,11 @@ function disconnectBridge() {
   $('uptimeLive').textContent = '—';
   $('diagOutput').textContent = 'Pair the X96 to retrieve live readings.';
   $('appsSection').classList.add('hidden');
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+  autoRefreshTimer = null;
+  $('autoRefreshToggle').checked = false;
+  $('autoRefreshState').textContent = 'Off · this phone tab only';
+  $('experimentOutput').textContent = 'Pair the X96 to inspect experiment status.';
   log('[pair] Session token cleared from this tab.');
 }
 function prettyBytes(kb) {
@@ -645,8 +650,6 @@ async function applyAnimationExperiment() {
     $('experimentOutput').textContent = 'Experiment failed: ' + error.message;
     log('[lab] Apply failed: ' + error.message);
     await loadExperiments();
-  } finally {
-    $('animationApplyButton').disabled = false;
   }
 }
 async function restoreAnimationExperiment() {
@@ -668,8 +671,6 @@ async function restoreAnimationExperiment() {
     $('experimentOutput').textContent = 'Restore failed: ' + error.message + '\nThe saved rollback file should remain available if the bridge reported an incomplete restore.';
     log('[lab] Restore failed: ' + error.message);
     await loadExperiments();
-  } finally {
-    $('animationRestoreButton').disabled = false;
   }
 }
 function toggleAutoRefresh() {
