@@ -18,7 +18,7 @@ assert.match(server, /async function applyProjectivyHomeExperiment\(\)/, 'Projec
 assert.match(server, /async function restoreProjectivyHomeExperiment\(\)/, 'Projectivy Home experiment must have a rollback action');
 assert.match(server, /HOME_EXPERIMENT_STATE_FILE/, 'launcher rollback state must be stored outside the served web directory');
 assert.match(server, /cmd package set-home-activity /, 'launcher switch must use the fixed Android Home activity command');
-assert.match(server, /PROJECTIVY_PACKAGE = 'com\\.spocky\\.projengmenu'/, 'launcher switch must use the fixed Projectivy package');
+assert.match(server, /PROJECTIVY_PACKAGE = 'com\.spocky\.projengmenu'/, 'launcher switch must use the fixed Projectivy package');
 assert.match(server, /settings get global /, 'experiment must capture original settings before changing them');
 assert.match(server, /settings put global /, 'experiment must apply only fixed validated animation scale values');
 assert.match(server, /settings delete global /, 'experiment must restore previously unset animation keys');
