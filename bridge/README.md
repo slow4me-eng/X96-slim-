@@ -55,6 +55,9 @@ The boot script repeatedly checks the X96 ADB target (default 192.168.1.5:5555),
 - GET /api/experiments - current fixed animation scale settings and saved rollback state
 - POST /api/experiments/animations-half - save original settings on the P30 and apply the fixed 0.5x UI animation experiment
 - POST /api/experiments/animations-restore - restore saved animation settings; the rollback file is retained if restoration fails
+- POST /api/experiments/projectivy-home - set the already-installed Projectivy Home activity as default after saving the current Home component
+- POST /api/experiments/home-restore - restore the saved original Home activity and verify it
+- GET /api/performance-sample - read-only one-second CPU busy-time sample, load average and top CPU process snapshot
 - POST /api/launch/youtube, /projectivy, /kodi, /chrome or current SmartTube IDs - launches only a fixed package from the allowlist; request body is rejected
 - POST /api/remote/up, down, left, right, ok, enter, back, home, menu, playpause, volumeup, volumedown or mute - sends a fixed Android key code; body rejected, token required
 
@@ -66,5 +69,5 @@ GET /health is an unauthenticated liveness check and reveals no token or device 
 - The local HTTP connection is not encrypted; use only a trusted private Wi-Fi network.
 - No CORS is enabled. The hosted Render preview is not the controller; open the local bridge URL instead.
 - Only the dashboard entry page is served. bridge/server.js, hidden files and the pairing-token file are not served.
-- The server exposes no arbitrary shell, app install/uninstall, app data clearing, bootloader, firmware flash, partition or reset commands. The sole settings mutation is the explicitly user-triggered, fixed 0.5x UI animation experiment; exact prior values are saved outside the web root on the P30 and a restore endpoint is provided. SmartTube launch actions accept only current official package IDs; the old com.teamsmart.videomanager.tv package is listed for inspection only, never launched. The four named app-launch routes are fixed package mappings, reject request bodies and are available only after authenticated same-origin requests.
+- The server exposes no arbitrary shell, app install/uninstall, app data clearing, bootloader, firmware flash, partition or reset commands. The only settings/launcher mutations are two explicitly user-triggered fixed experiments: 0.5x UI animation scales and setting the fixed Projectivy package as default Home. Exact prior values/components are saved outside the web root on the P30 with dedicated restore endpoints. The CPU performance sample is read-only. SmartTube launch actions accept only current official package IDs; the old com.teamsmart.videomanager.tv package is listed for inspection only, never launched. The four named app-launch routes are fixed package mappings, reject request bodies and are available only after authenticated same-origin requests.
 - The bridge is running on the owner's physical P30-to-X96 setup and has been observed returning live device identity, diagnostics and remote Magisk UID 0. Hardware-dependent experiments still require on-device before/after validation.
