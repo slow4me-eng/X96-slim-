@@ -26,6 +26,7 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 - On-demand filtered playback, codec and network-log capture for diagnosing long-video errors (URL/video-ID redaction; bounded output)
 - Read-only firmware preflight with device-tree model, build fingerprint, board properties and named partitions
 - User-triggered launch controls for allowlisted YouTube TV, Projectivy, Kodi, Chrome and current SmartTube package IDs
+- iPhone TV remote for arrows, Select, Back, Home, Menu, Play/Pause and volume
 - Legacy SmartTube package ID is flagged for source verification and is never launched
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
