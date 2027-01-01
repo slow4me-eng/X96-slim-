@@ -201,13 +201,21 @@ async function getPlaybackChecks() {
     rootCommand('dumpsys package com.google.android.youtube.tv | grep -m1 "versionName=" || true', 10000),
     rootCommand('dumpsys package com.google.android.gms | grep -m1 "versionName=" || true', 10000),
     rootCommand('cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>&1', 10000),
-    rootCommand('for f in /vendor/etc/media_codecs.xml /vendor/etc/media_codecs_c2.xml /system/etc/media_codecs.xml /system/vendor/etc/media_codecs.xml /odm/etc/media_codecs.xml; do if [ -r "$f" ]; then echo "FILE=$f"; grep -Eo \'name="[^"]+"\' "$f" | head -n 100; fi; done', 12000)
+    rootCommand('for f in /vendor/etc/media_codecs.xml /vendor/etc/media_codecs_c2.xml /system/etc/media_codecs.xml /system/vendor/etc/media_codecs.xml /odm/etc/media_codecs.xml; do if [ -r "$f" ]; then echo "FILE=$f"; grep -Eo \'name="[^"]+"\' "$f" | head -n 100; fi; done', 12000),
+    rootCommand('dumpsys package org.smarttube.stable | grep -m1 "versionName=" || true', 10000),
+    rootCommand('dumpsys package org.smarttube.beta | grep -m1 "versionName=" || true', 10000),
+    rootCommand('dumpsys package org.smarttube.fdroid | grep -m1 "versionName=" || true', 10000),
+    rootCommand('dumpsys package com.teamsmart.videomanager.tv | grep -m1 "versionName=" || true', 10000)
   ]);
   return {
     youtubeTvVersion: commands[0].output,
     googlePlayServicesVersion: commands[1].output,
     defaultHomeActivity: commands[2].output,
     codecInventory: commands[3].output,
+    smartTubeStableVersion: commands[4].output,
+    smartTubeBetaVersion: commands[5].output,
+    smartTubeFdroidVersion: commands[6].output,
+    legacySmartTubeVersion: commands[7].output,
     commandStatus: commands.map(result => result.ok),
     errors: commands.filter(result => !result.ok).map(result => result.error)
   };
