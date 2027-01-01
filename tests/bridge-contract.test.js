@@ -15,6 +15,10 @@ assert.match(server, /X96_ADB_TARGET/, 'the bridge must support running from the
 assert.match(server, /'shell', 'su', '-c', command/, 'P30 mode must execute fixed commands on the remote X96 through ADB');
 assert.match(server, /function ensureAdbConnection\(\)/, 'P30 mode must verify the ADB connection before serving');
 assert.match(server, /attempt < 20/, 'P30 mode must allow time for first-time ADB authorization');
+assert.match(server, /X96_ADB_TARGET/, 'the bridge must support running from the P30 over ADB');
+assert.match(server, /'shell', 'su', '-c', command/, 'P30 mode must execute fixed commands on the remote X96 through ADB');
+assert.match(server, /function ensureAdbConnection\(\)/, 'P30 mode must verify the ADB connection before serving');
+assert.match(server, /attempt < 20/, 'P30 mode must allow time for first-time ADB authorization');
 assert.match(server, /rootVerified: rootIdentity\.ok && rootIdentity\.output\.trim\(\) === '0'/, 'root must only be reported when UID is exactly zero');
 assert.match(server, /function isTrustedRequestHost\(req\)/, 'Host header must be checked against local addresses');
 assert.match(server, /function isTrustedOrigin\(req\)/, 'cross-origin browser requests must be rejected');
@@ -45,6 +49,9 @@ assert.match(server, /Request body not accepted/, 'launch endpoint must reject r
 assert.doesNotMatch(server, /Access-Control-Allow-Origin/i, 'bridge must not enable cross-origin access');
 assert.doesNotMatch(server, /req\.on\(['"]data['"]/, 'server must not accept arbitrary request bodies');
 assert.match(html, /X-X96-Token/, 'dashboard must send the pairing token in a request header');
+assert.match(html, /pkg install -y nodejs android-tools git/, 'dashboard must provide the P30 ADB bridge setup');
+assert.match(html, /X96_ADB_TARGET=192\.168\.1\.5:5555/, 'dashboard must target the known X96 ADB endpoint from the P30');
+assert.match(html, /No Termux installation is needed on the X96/, 'dashboard must explain that the bridge can run from the phone');
 assert.match(html, /pkg install -y nodejs android-tools git/, 'dashboard must provide the P30 ADB bridge setup');
 assert.match(html, /X96_ADB_TARGET=192\.168\.1\.5:5555/, 'dashboard must target the known X96 ADB endpoint from the P30');
 assert.match(html, /No Termux installation is needed on the X96/, 'dashboard must explain that the bridge can run from the phone');
