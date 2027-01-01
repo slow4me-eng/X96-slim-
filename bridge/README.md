@@ -13,13 +13,17 @@ The bridge serves the dashboard and API from the same local origin. It is an exp
 
 Install Termux from one official source only: GitHub Releases (https://github.com/termux/termux-app/releases/latest) or F-Droid (https://f-droid.org/packages/com.termux/). Do not mix APKs or plugins from different sources because their signing keys differ. Termux v0.118.0 or newer is recommended by its maintainers.
 
-In Termux run this one-line setup command:
+In Termux run this one-line setup command. It clones the repository the first time and fast-forwards the existing checkout on later runs:
 
-pkg update -y && pkg install -y nodejs git && git clone https://github.com/slow4me-eng/X96-slim-.git ~/x96-slim
+```sh
+pkg update -y && pkg install -y nodejs git && if [ -d "$HOME/x96-slim/.git" ]; then cd "$HOME/x96-slim" && git pull --ff-only; else git clone https://github.com/slow4me-eng/X96-slim-.git "$HOME/x96-slim" && cd "$HOME/x96-slim"; fi && node bridge/server.js
+```
 
-Then start the bridge:
+To update after the initial installation, stop the running server with Ctrl+C, then run:
 
-cd ~/x96-slim && node bridge/server.js
+```sh
+cd ~/x96-slim && git pull --ff-only && node bridge/server.js
+```
 
 Approve the Magisk root prompt if one appears. On first start, the bridge generates a 256-bit pairing token and saves it to ~/.x96-slim-token in the Termux home directory, outside the web-served project. The terminal prints the token once when generated. Keep it private. If the bridge has already been started before and the token is not known, retrieve it locally in Termux with: cat ~/.x96-slim-token.
 
