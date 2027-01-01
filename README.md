@@ -23,6 +23,7 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 - Full installed package inventory plus presence checks for YouTube TV, Projectivy, Kodi and Chrome
 - Filtering package names in the dashboard
 - Read-only playback checks for YouTube TV and Google Play Services versions, default HOME handler and codec declarations
+- On-demand filtered playback-log capture for diagnosing long-video errors (URL/video-ID redaction; bounded output)
 - Read-only firmware preflight with device-tree model, build fingerprint, board properties and named partitions
 - User-triggered launch controls for the allowlisted YouTube TV, Projectivy, Kodi and Chrome apps
 - Exporting a local JSON baseline snapshot to the iPhone before any changes
