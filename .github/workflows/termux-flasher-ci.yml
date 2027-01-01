@@ -1,0 +1,29 @@
+name: Termux flasher core CI
+on:
+  push:
+    branches: [termux-flasher-lab]
+    paths:
+      - "termux-flasher/**"
+  pull_request:
+    paths:
+      - "termux-flasher/**"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: termux-flasher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: rustfmt
+      - name: Format
+        run: cargo fmt --check
+      - name: Test
+        run: cargo test --verbose
+      - name: Build Linux host CLI
+        run: cargo build --release --verbose
