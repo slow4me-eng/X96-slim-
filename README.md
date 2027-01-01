@@ -62,13 +62,13 @@ pkg update -y && pkg install -y nodejs android-tools git && if [ -d "$HOME/x96-s
 3. Connect to the X96 and start the bridge:
 
 ```sh
-cd ~/x96-slim && adb connect 192.168.1.5:5555 && X96_ADB_TARGET=192.168.1.5:5555 node bridge/server.js
+cd "$HOME/x96-slim" && export PATH="$PREFIX/bin:$PATH" && "$PREFIX/bin/adb" connect 192.168.1.5:5555 && PATH="$PREFIX/bin:$PATH" X96_ADB_TARGET=192.168.1.5:5555 node bridge/server.js
 ```
 
 4. If the TV shows an ADB/RSA authorization prompt, approve the P30. This is a separate ADB client identity from Bugjaeger, so it may require a one-time approval. Then approve the Magisk root request.
 5. Copy the token printed in Termux and open the P30's LAN URL on the iPhone using the same trusted Wi-Fi. If generated earlier, retrieve it with `cat ~/.x96-slim-token`.
 
-The P30-hosted bridge has not yet been tested on the physical setup. Keep Termux running while using the dashboard. No Termux app or project files are required on the X96.
+The P30-hosted bridge has now been observed running on the physical setup: ADB device detection, remote Magisk UID 0 verification, local dashboard load and live pairing succeeded. Keep Termux running while using the dashboard. No Termux app or project files are required on the X96.
 
 The original local-X96 mode remains supported: install Termux and Node.js on the X96 and start `node bridge/server.js` without setting `X96_ADB_TARGET`.
 
