@@ -16,3 +16,5 @@ jobs:
         run: node --check bridge/server.js
       - name: Verify dashboard entry exists
         run: test -s index.html
+      - name: Check bridge security contract
+        run: node tests/bridge-contract.test.js
