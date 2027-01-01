@@ -46,3 +46,6 @@ No flash command should be run until the image is inspected and the box is detec
 
 - Upstream source: https://github.com/srkraut/Amlogic-Flash
 - Upstream license: MIT (included as `LICENSE`).
+
+
+Build workflow refresh: Android SDK bootstrap now uses the current setup action and only installs platform-tools, avoiding the retired SDK `tools` package.
