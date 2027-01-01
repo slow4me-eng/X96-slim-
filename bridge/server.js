@@ -215,11 +215,19 @@ async function getPlaybackChecks() {
     rootCommand('dumpsys package org.smarttube.fdroid | grep -m1 "versionName=" || true', 10000),
     rootCommand('dumpsys package com.teamsmart.videomanager.tv | grep -m1 "versionName=" || true', 10000)
   ]);
+  const codecLines = commands[3].output.split('\n').filter(Boolean);
+  const decoderDeclared = expression => codecLines.some(line => /decoder/i.test(line) && expression.test(line));
   return {
     youtubeTvVersion: commands[0].output,
     googlePlayServicesVersion: commands[1].output,
     defaultHomeActivity: commands[2].output,
     codecInventory: commands[3].output,
+    advertisedDecoders: {
+      av1: decoderDeclared(/av1/i),
+      vp9: decoderDeclared(/vp9/i),
+      h264: decoderDeclared(/avc|h[.]?264/i),
+      hevc: decoderDeclared(/hevc|h[.]?265/i)
+    },
     smartTubeStableVersion: commands[4].output,
     smartTubeBetaVersion: commands[5].output,
     smartTubeFdroidVersion: commands[6].output,
