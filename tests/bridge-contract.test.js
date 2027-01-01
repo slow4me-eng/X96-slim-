@@ -10,6 +10,9 @@ assert.match(server, /path\.join\(os\.homedir\(\), '\.x96-slim-token'\)/, 'pairi
 assert.match(server, /crypto\.timingSafeEqual/, 'token checks should use constant-time comparison');
 assert.match(server, /url\.pathname === '\/' \|\| url\.pathname === '\/index\.html'/, 'only the dashboard entry point should be served');
 assert.match(server, /if \(!isAuthorized\(req\)\)/, 'API routes must require authentication');
+assert.match(server, /function isTrustedRequestHost\(req\)/, 'Host header must be checked against local addresses');
+assert.match(server, /function isTrustedOrigin\(req\)/, 'cross-origin browser requests must be rejected');
+assert.match(server, /Untrusted Host header/, 'DNS-rebinding hostnames must not be trusted');
 assert.match(server, /\/api\/firmware-preflight/, 'read-only firmware preflight endpoint should exist');
 assert.match(server, /\/api\/playback/, 'read-only playback endpoint should exist');
 assert.doesNotMatch(server, /Access-Control-Allow-Origin/i, 'bridge must not enable cross-origin access');
