@@ -1,0 +1,119 @@
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const serverPath = path.join(root, 'bridge', 'server.js');
+const port = 18765;
+const token = 'ci-only-x96-bridge-token-0123456789-abcdef';
+
+function request(method, route, headers = {}, body = '') {
+  return new Promise((resolve, reject) => {
+    const req = http.request({
+      hostname: '127.0.0.1',
+      port,
+      path: route,
+      method,
+      headers: Object.assign({ Host: '127.0.0.1:' + port }, headers),
+      timeout: 2500
+    }, res => {
+      let text = '';
+      res.setEncoding('utf8');
+      res.on('data', chunk => { text += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: text }));
+    });
+    req.on('timeout', () => req.destroy(new Error('HTTP test request timed out')));
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+async function waitForServer(child) {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    if (child.exitCode !== null) throw new Error('Bridge exited before listening');
+    try {
+      const result = await request('GET', '/health');
+      if (result.status === 200) return;
+    } catch (_) {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error('Bridge did not become ready in 5 seconds');
+}
+
+async function main() {
+  const child = spawn(process.execPath, [serverPath], {
+    cwd: root,
+    env: Object.assign({}, process.env, {
+      PORT: String(port),
+      X96_TOKEN: token
+    }),
+    stdio: ['ignore', 'ignore', 'pipe']
+  });
+  let stderr = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', chunk => { stderr += chunk; });
+
+  try {
+    await waitForServer(child);
+
+    const health = await request('GET', '/health');
+    assert.equal(health.status, 200, 'health route should be public and respond');
+    assert.equal(JSON.parse(health.body).version, 3, 'health endpoint should report current bridge version');
+
+    const dashboard = await request('GET', '/');
+    assert.equal(dashboard.status, 200, 'local dashboard should be served');
+    assert.match(dashboard.body, /X96 Slim/, 'dashboard response should contain the app title');
+
+    const privateSource = await request('GET', '/bridge/server.js');
+    assert.equal(privateSource.status, 404, 'bridge source must not be web-accessible');
+
+    const unauthenticated = await request('GET', '/api/overview');
+    assert.equal(unauthenticated.status, 401, 'device API should reject missing token');
+
+    const untrustedHost = await request('GET', '/health', { Host: 'evil.example' });
+    assert.equal(untrustedHost.status, 403, 'untrusted Host header should be rejected');
+
+    const crossOrigin = await request('GET', '/health', { Origin: 'http://evil.example' });
+    assert.equal(crossOrigin.status, 403, 'cross-origin browser request should be rejected');
+
+    const secureOrigin = await request('GET', '/health', { Origin: 'https://127.0.0.1:' + port });
+    assert.equal(secureOrigin.status, 403, 'HTTPS origin should not be accepted by local HTTP bridge');
+
+    const allowedOrigin = await request('GET', '/health', { Origin: 'http://127.0.0.1:' + port });
+    assert.equal(allowedOrigin.status, 200, 'same-origin local request should be accepted');
+
+    const wrongMethod = await request('GET', '/api/launch/youtube');
+    assert.equal(wrongMethod.status, 405, 'app launch endpoint should require POST');
+
+    const unknownLaunch = await request('POST', '/api/launch/not-allowed');
+    assert.equal(unknownLaunch.status, 404, 'unknown app launch should not be accepted');
+
+    const bodyRequest = await request('POST', '/api/launch/youtube', {
+      'X-X96-Token': token,
+      'Content-Type': 'text/plain'
+    }, 'arbitrary');
+    assert.equal(bodyRequest.status, 413, 'launch endpoint must reject request bodies');
+
+    const wrongApiMethod = await request('POST', '/api/overview');
+    assert.equal(wrongApiMethod.status, 405, 'read-only API must reject POST');
+
+    console.log('X96 bridge HTTP integration tests passed.');
+  } finally {
+    child.kill('SIGTERM');
+    await new Promise(resolve => {
+      if (child.exitCode !== null) return resolve();
+      child.once('exit', resolve);
+      setTimeout(resolve, 1500);
+    });
+  }
+
+  if (stderr && /Error:|Unhandled/i.test(stderr)) {
+    throw new Error('Bridge emitted unexpected stderr: ' + stderr);
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
