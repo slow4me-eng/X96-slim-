@@ -1,18 +1,53 @@
 # X96 Slim / Overdrive
 
-An iPhone-friendly control dashboard for the X96 Max Plus Ultra.
+An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The primary goal is improving the actual TV-box experience: stable long-form YouTube playback, a better launcher, a cleaner Kodi setup, compatible streaming apps, and measured performance tuning.
 
-## Current status
-- Static dashboard deployed separately from the device bridge.
-- Device profile is based on information confirmed by the owner: slimBOXtv ATV 11.20, Android 11, Amlogic platform `sc2`, ARM64, approximately 4 GB RAM, and working Magisk root (`uid=0`).
-- The browser UI does not directly execute ADB commands.
-- A restricted, authenticated LAN bridge must be installed on the X96 before live control is enabled.
+## Confirmed device profile
+
+- Firmware reported by the owner: slimBOXtv ATV 11.20
+- Android 11; platform property sc2; ARM64
+- Approximately 4 GB RAM and 64 GB-class storage (exact board revision still needs confirmation)
+- Magisk root verified by su -c id returning uid=0(root)
+
+## Current architecture
+
+- Render hosts a public preview only: https://x96-slim-overdrive.onrender.com
+- The X96 local bridge serves the dashboard and API on the private Wi-Fi.
+- For control, open the local URL printed by the bridge, for example http://192.168.x.x:8765, from the iPhone on the same network. The public HTTPS preview cannot call the local HTTP bridge.
+- The browser stores the pairing token in tab-scoped sessionStorage; it is not stored in GitHub or sent to Render.
+
+## Read-only features
+
+- Live Android build, board platform, ABI and hardware properties
+- Memory, /data storage, uptime and readable thermal sensors
+- List of third-party installed package names
+- Filtering package names in the dashboard
+
+The local bridge uses fixed, allowlisted read-only commands through Magisk su. There is no arbitrary shell, install/uninstall, app clearing, settings modification, firmware flashing, partition write, bootloader unlock, or factory-reset API.
 
 ## Security model
-- Never expose the local bridge to the public internet.
-- Require pairing/authentication and explicit confirmation for every state-changing action.
-- Do not provide one-tap firmware flashing, bootloader unlock, partition writes, or factory reset.
-- The web UI must never imply that a command ran unless the bridge confirms it.
 
-## Deploy
-This repository is configured as a static site. Publish the repository root with no build command.
+- The bridge binds to the private LAN on port 8765; do not use router port forwarding.
+- The pairing token is 256-bit random data and is saved at ~/.x96-slim-token outside the served project directory with restrictive file permissions.
+- Only / and /index.html are served. Bridge source, hidden files and token files are not web-accessible.
+- API access requires X-X96-Token; token comparison uses a constant-time comparison.
+- No CORS access is enabled. The dashboard and API must be opened from the same local origin.
+- The local HTTP link is not encrypted. Use only a trusted private Wi-Fi network; never use public Wi-Fi for pairing.
+
+## Install on the X96 (not done yet)
+
+1. Install Termux on the X96 from its official source and install Node.js inside Termux.
+2. Copy the repository files to ~/x96-slim on the X96.
+3. In Termux run these commands: pkg update, pkg install nodejs, cd ~/x96-slim, node bridge/server.js.
+4. Approve the Magisk root prompt if Android displays it.
+5. Copy the pairing token printed in Termux, then open the LAN URL from Safari on the same Wi-Fi.
+
+The bridge has not yet been installed or tested on the physical X96. Do not treat the dashboard as connected until it completes authenticated pairing and shows live values.
+
+## Safety and upgrade sequence
+
+1. Pair read-only and capture a baseline.
+2. Investigate long-form YouTube failure before changing codecs, firmware or system packages.
+3. Tune the launcher and Kodi based on actual device behavior.
+4. Consider only reversible app/settings changes with explicit confirmation.
+5. Firmware changes require exact board identification, complete backups and a credible recovery route. No automatic flash operation will be provided.
