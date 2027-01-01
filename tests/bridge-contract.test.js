@@ -17,6 +17,10 @@ assert.match(server, /function isPrivateIPv4\(address\)/, 'only private IPv4 LAN
 assert.doesNotMatch(server, /endsWith\(['"]\.local['"]\)/, 'do not trust arbitrary local hostnames');
 assert.match(server, /\/api\/firmware-preflight/, 'read-only firmware preflight endpoint should exist');
 assert.match(server, /\/api\/playback/, 'read-only playback endpoint should exist');
+assert.match(server, /\/api\/playback-log/, 'filtered playback log endpoint should exist');
+assert.match(server, /logcat -d -t 800/, 'playback log must be limited to a recent bounded buffer');
+assert.match(server, /tail -n 100/, 'playback log output must be capped');
+assert.match(server, /URL REDACTED/, 'playback log must redact URLs');
 assert.match(server, /\/api\/launch\//, 'allowlisted app launch endpoint should exist');
 assert.match(server, /youtube: 'com\.google\.android\.youtube\.tv'/, 'YouTube launch must map to a fixed package');
 assert.match(server, /projectivy: 'com\.spocky\.projengmenu'/, 'Projectivy launch must map to a fixed package');
