@@ -31,6 +31,9 @@ assert.match(server, /\/api\/playback-log/, 'filtered playback log endpoint shou
 assert.match(server, /\/api\/network/, 'network diagnostics endpoint should exist');
 assert.match(server, /getNetworkDiagnostics/, 'network diagnostics implementation should exist');
 assert.match(server, /private_dns_mode/, 'network diagnostics should inspect Android Private DNS mode');
+assert.match(server, /\/api\/network/, 'network diagnostics endpoint should exist');
+assert.match(server, /getNetworkDiagnostics/, 'network diagnostics implementation should exist');
+assert.match(server, /private_dns_mode/, 'network diagnostics should inspect Android Private DNS mode');
 assert.match(server, /logcat -d -t 800/, 'playback log must be limited to a recent bounded buffer');
 assert.match(server, /tail -n 100/, 'playback log output must be capped');
 assert.match(server, /URL REDACTED/, 'playback log must redact URLs');
