@@ -284,6 +284,16 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, name: 'X96 Slim local bridge', version: 3 });
   }
   const allowed = ['/api/overview', '/api/diagnostics', '/api/apps', '/api/playback', '/api/playback-log', '/api/firmware-preflight'];
+  const remoteKeys = {
+    up: 19, down: 20, left: 21, right: 22,
+    ok: 23, enter: 66, back: 4, home: 3,
+    menu: 82, playpause: 85, volumeup: 24,
+    volumedown: 25, mute: 164
+  };
+  const remoteMatch = url.pathname.match(/^\/api\/remote\/([a-z]+)$/);
+  const remoteId = remoteMatch ? remoteMatch[1] : '';
+  const isRemoteRoute = Boolean(remoteId && Object.prototype.hasOwnProperty.call(remoteKeys, remoteId));
+
   const launchPackages = {
     youtube: 'com.google.android.youtube.tv',
     projectivy: 'com.spocky.projengmenu',
@@ -301,15 +311,15 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(405, Object.assign(securityHeaders(), { Allow: 'GET' }));
     return res.end(JSON.stringify({ error: 'Method not allowed' }));
   }
-  if (isLaunchRoute && req.method !== 'POST') {
+  if ((isLaunchRoute || isRemoteRoute) && req.method !== 'POST') {
     res.writeHead(405, Object.assign(securityHeaders(), { Allow: 'POST' }));
     return res.end(JSON.stringify({ error: 'Method not allowed' }));
   }
-  if (isLaunchRoute && (Number(req.headers['content-length'] || 0) > 0 || req.headers['transfer-encoding'])) {
+  if ((isLaunchRoute || isRemoteRoute) && (Number(req.headers['content-length'] || 0) > 0 || req.headers['transfer-encoding'])) {
     res.writeHead(413, Object.assign(securityHeaders(), { Connection: 'close' }));
     return res.end(JSON.stringify({ error: 'Request body not accepted' }));
   }
-  if (!allowed.includes(url.pathname) && !isLaunchRoute) return sendJson(res, 404, { error: 'Not found' });
+  if (!allowed.includes(url.pathname) && !isLaunchRoute && !isRemoteRoute) return sendJson(res, 404, { error: 'Not found' });
   if (!isAuthorized(req)) return sendJson(res, 401, { error: 'Pairing token missing or incorrect' });
 
   try {
@@ -338,6 +348,17 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/firmware-preflight') {
       return sendJson(res, 200, { ok: true, preflight: await getFirmwarePreflight() });
     }
+    if (isRemoteRoute) {
+      const keyCode = remoteKeys[remoteId];
+      const result = await rootCommand('input keyevent ' + keyCode, 7000);
+      return sendJson(res, result.ok ? 200 : 500, {
+        ok: result.ok,
+        key: remoteId,
+        keyCode,
+        output: result.output,
+        error: result.error
+      });
+    }
     if (isLaunchRoute) {
       const packageName = launchPackages[launchId];
       const launch = await rootCommand('monkey -p ' + packageName + ' 1', 12000);
@@ -361,5 +382,5 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('X96 Slim local bridge listening on port ' + PORT);
   console.log('Open on the same Wi-Fi: http://<X96-LAN-IP>:' + PORT);
   console.log('LAN addresses: ' + (addresses.join(', ') || 'not detected'));
-  console.log('Diagnostics are read-only; only four fixed app-launch actions are enabled. No arbitrary shell or firmware actions are exposed.');
+  console.log('Diagnostics are read-only; fixed app-launch and remote-key actions are enabled. No arbitrary shell or firmware actions are exposed.');
 });
