@@ -83,6 +83,12 @@ async function main() {
     const allowedOrigin = await request('GET', '/health', { Origin: 'http://127.0.0.1:' + port });
     assert.equal(allowedOrigin.status, 200, 'same-origin local request should be accepted');
 
+    const performanceNoToken = await request('GET', '/api/performance-sample');
+    assert.equal(performanceNoToken.status, 401, 'CPU performance sample must require pairing authentication');
+
+    const performanceWrongMethod = await request('POST', '/api/performance-sample');
+    assert.equal(performanceWrongMethod.status, 405, 'CPU performance sample must remain read-only');
+
     const experimentsNoToken = await request('GET', '/api/experiments');
     assert.equal(experimentsNoToken.status, 401, 'experiment status must require pairing authentication');
 
