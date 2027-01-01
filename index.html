@@ -103,6 +103,16 @@
     <div id="diagOutput" class="console" style="margin-top:12px">Pair the X96 to retrieve memory, storage, thermal and uptime readings.</div>
     <div class="small-actions"><button class="btn secondary" onclick="loadNetworkDiagnostics()" id="networkButton" disabled>Inspect Wi-Fi / DNS path</button></div>
     <div id="networkOutput" class="console" style="margin-top:10px">Network addresses, default route, DNS and Private DNS status will appear here.</div>
+    <div class="notice" style="margin-top:12px">
+      <strong>Known playback symptom</strong><br>
+      Shorts work in YouTube for Android TV; long-form videos fail there; the same long videos play in Chrome. SmartTube previously failed to open. This points to an app/player/stream-path issue, but the cause is not yet established.
+      <ol style="padding-left:20px;margin:8px 0 0">
+        <li>Use the Apps panel to open YouTube TV.</li>
+        <li>Reproduce the error with a normal long-form video.</li>
+        <li>Return here and tap <strong>Capture last playback errors</strong>.</li>
+        <li>Try the same video in Chrome and compare the logs before changing settings or firmware.</li>
+      </ol>
+    </div>
     <div id="playbackOutput" class="console" style="margin-top:12px">YouTube version, Play Services, home activity and hardware codec checks will appear here.</div>
     <div class="small-actions"><button class="btn secondary" onclick="capturePlaybackLog()" id="playbackLogButton" disabled>Capture last playback errors</button></div>
     <div class="muted" style="margin-top:7px">Reproduce the failed long-form video first, then capture. Codec XML entries are only declarations, not proof of working hardware decoding. Reproduce the error and capture logs for runtime evidence. Only matching media/codec/network log lines are returned; URLs and video IDs are redacted, and full system logs are not exposed.</div>
