@@ -13,6 +13,8 @@ assert.match(server, /if \(!isAuthorized\(req\)\)/, 'API routes must require aut
 assert.match(server, /function isTrustedRequestHost\(req\)/, 'Host header must be checked against local addresses');
 assert.match(server, /function isTrustedOrigin\(req\)/, 'cross-origin browser requests must be rejected');
 assert.match(server, /Untrusted Host header/, 'DNS-rebinding hostnames must not be trusted');
+assert.match(server, /function isPrivateIPv4\(address\)/, 'only private IPv4 LAN addresses should be added to the allow-list');
+assert.doesNotMatch(server, /endsWith\(['"]\.local['"]\)/, 'do not trust arbitrary local hostnames');
 assert.match(server, /\/api\/firmware-preflight/, 'read-only firmware preflight endpoint should exist');
 assert.match(server, /\/api\/playback/, 'read-only playback endpoint should exist');
 assert.doesNotMatch(server, /Access-Control-Allow-Origin/i, 'bridge must not enable cross-origin access');
