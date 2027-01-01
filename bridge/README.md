@@ -27,6 +27,14 @@ The terminal also prints the X96 LAN address. On the iPhone, join the same trust
 
 Paste the pairing token into the dashboard and tap Pair & load device. The page uses tab-scoped session storage; closing the tab clears the token.
 
+## Optional start after reboot
+
+Install Termux:Boot from the same signing source as Termux and open the add-on once. Then run this in Termux:
+
+mkdir -p ~/.termux/boot && cp ~/x96-slim/bridge/termux-boot/start-x96-bridge ~/.termux/boot/start-x96-bridge && chmod +x ~/.termux/boot/start-x96-bridge
+
+The boot script runs the Node bridge and appends its output to ~/.x96-slim-bridge.log. First confirm that a manual start works. Termux:Boot only runs scripts on device boot; it does not restart them whenever Termux is manually reopened. You can manually stop the server with Ctrl+C in the running Termux session.
+
 ## Available authenticated endpoints
 
 - GET /api/overview - Android build, board platform, ABI and hardware properties
