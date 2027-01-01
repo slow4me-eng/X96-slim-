@@ -24,6 +24,7 @@ An iPhone-friendly, same-origin local dashboard for the X96 Max Plus Ultra. The 
 - Filtering package names in the dashboard
 - Read-only playback checks for YouTube TV and Google Play Services versions, default HOME handler, declared AV1/VP9/H.264/HEVC decoder families, codec declarations and all current/legacy SmartTube app versions
 - On-demand filtered playback, codec and network-log capture for diagnosing long-video errors (URL/video-ID redaction; bounded output)
+- Network path inspection: IPv4 addresses, gateway route, DNS properties and Private DNS mode
 - Read-only firmware preflight with device-tree model, build fingerprint, board properties and named partitions
 - User-triggered launch controls for allowlisted YouTube TV, Projectivy, Kodi, Chrome and current SmartTube package IDs
 - iPhone TV remote for arrows, Select, Back, Home, Menu, Play/Pause and volume
