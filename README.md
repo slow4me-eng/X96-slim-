@@ -37,12 +37,16 @@ The local bridge uses fixed, allowlisted read-only commands through Magisk su. T
 ## Install on the X96 (not done yet)
 
 1. Install Termux on the X96 from its official source and install Node.js inside Termux.
-2. Copy the repository files to ~/x96-slim on the X96.
-3. In Termux run these commands: pkg update, pkg install nodejs, cd ~/x96-slim, node bridge/server.js.
+2. In Termux run: pkg update -y && pkg install -y nodejs git && git clone https://github.com/slow4me-eng/X96-slim-.git ~/x96-slim
+3. Start the bridge with: cd ~/x96-slim && node bridge/server.js.
 4. Approve the Magisk root prompt if Android displays it.
 5. Copy the pairing token printed in Termux, then open the LAN URL from Safari on the same Wi-Fi.
 
 The bridge has not yet been installed or tested on the physical X96. Do not treat the dashboard as connected until it completes authenticated pairing and shows live values.
+
+## Firmware research
+
+The official X96 Max Plus Ultra device page currently lists slimBOXtv 11.52, dated 1 May 2025, for Amlogic S905X4 with Mali-G31 MP2. This is newer than the owner's installed 11.20 build, but it is only a candidate: the exact board revision and safe recovery path must be verified before considering it. Official page: https://slimboxtv.ru/x96max-plus-ultra/.
 
 ## Safety and upgrade sequence
 
