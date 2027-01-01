@@ -1,0 +1,4 @@
+# Local pairing secrets and runtime logs
+bridge/pairing-token
+.x96-slim-token
+*.log
