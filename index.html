@@ -1,44 +1,293 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d16"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>X96 Slim · Overdrive</title>
 <style>
-:root{color-scheme:dark;--bg:#090d16;--panel:#111827;--panel2:#151f30;--line:#243248;--muted:#91a0b7;--text:#eef4ff;--cyan:#69e0dc;--blue:#729cff;--green:#55d69a;--amber:#f3bd65}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#1c3550 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input{font:inherit}button{cursor:pointer}.shell{max-width:1120px;margin:auto;padding:22px 18px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#79e6df,#668bff);display:grid;place-items:center;color:#08111c;font-weight:900;font-size:19px;box-shadow:0 8px 30px #4ccdc533}.brand h1{font-size:18px;margin:0;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}.hero{padding:24px;border:1px solid #2a4057;border-radius:24px;background:linear-gradient(120deg,#17283a,#111b2b 70%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-75px;top:-100px;background:#67dcd51a;filter:blur(4px)}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}.hero h2{font-size:28px;line-height:1.1;margin:10px 0}.hero p{color:#aab8ca;max-width:620px;margin:0 0 18px}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:var(--cyan);color:#06151a}.btn.secondary{background:#202d40;color:var(--text);border:1px solid #35445a}.btn:disabled{opacity:.45;cursor:not-allowed}.section{margin-top:26px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.sectionhead h3{margin:0;font-size:15px}.muted{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}.metric{font-size:24px;font-weight:800;margin:8px 0 2px}.metriclabel{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:7px}.dot.good{background:var(--green)}.dot.bad{background:#f07c82}.wide{grid-column:span 2}.statusrow{display:flex;justify-content:space-between;gap:12px;align-items:center}.tag{font-size:11px;border:1px solid var(--line);border-radius:8px;padding:4px 7px;color:var(--muted)}.list{display:grid;gap:9px}.item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #243248}.item:last-child{border:0}.item strong{font-size:13px}.item span{color:var(--muted);font-size:12px}.field{display:flex;gap:8px;margin-top:12px}.field input{width:100%;min-width:0;background:#0a1220;color:var(--text);border:1px solid #30415a;border-radius:11px;padding:12px}.console{background:#080e18;border:1px solid #26354a;border-radius:12px;padding:13px;font:12px/1.6 ui-monospace,monospace;color:#a9c8d8;white-space:pre-wrap;min-height:84px;overflow-wrap:anywhere}.nav{position:fixed;bottom:0;left:0;right:0;background:#0b111deb;backdrop-filter:blur(18px);border-top:1px solid #263248;padding:10px max(16px,calc((100vw - 700px)/2));display:flex;justify-content:space-around;z-index:5}.nav button{background:none;border:0;color:#9aa9bd;font-size:11px;padding:5px}.nav button b{display:block;font-size:19px;margin-bottom:2px}.notice{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2419;border-radius:0 10px 10px 0;color:#e8d5b1;font-size:12px;margin-top:12px}.hidden{display:none}.foot{text-align:center;color:#6f7d91;font-size:11px;margin-top:28px}
+:root{color-scheme:dark;--bg:#090d16;--panel:#111827;--panel2:#151f30;--line:#243248;--muted:#91a0b7;--text:#eef4ff;--cyan:#69e0dc;--green:#55d69a;--amber:#f3bd65;--red:#f07c82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#1c3550 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer;min-height:44px}.shell{max-width:1120px;margin:auto;padding:22px 18px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#79e6df,#668bff);display:grid;place-items:center;color:#08111c;font-weight:900;font-size:19px;box-shadow:0 8px 30px #4ccdc533}.brand h1{font-size:18px;margin:0;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px;white-space:nowrap}.hero{padding:24px;border:1px solid #2a4057;border-radius:24px;background:linear-gradient(120deg,#17283a,#111b2b 70%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-75px;top:-100px;background:#67dcd51a;filter:blur(4px)}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}.hero h2{font-size:28px;line-height:1.1;margin:10px 0}.hero p{color:#aab8ca;max-width:650px;margin:0 0 18px}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--cyan);color:#06151a}.btn.secondary{background:#202d40;color:var(--text);border:1px solid #35445a}.btn:disabled{opacity:.45;cursor:not-allowed}.section{margin-top:26px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.sectionhead h3{margin:0;font-size:15px}.muted{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}.metric{font-size:24px;font-weight:800;margin:8px 0 2px;overflow-wrap:anywhere}.metriclabel{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:7px}.dot.good{background:var(--green)}.dot.bad{background:var(--red)}.wide{grid-column:span 2}.statusrow{display:flex;justify-content:space-between;gap:12px;align-items:center}.tag{font-size:11px;border:1px solid var(--line);border-radius:8px;padding:4px 7px;color:var(--muted)}.field{display:grid;gap:7px;margin-top:12px}.field input,.filter{width:100%;min-width:0;background:#0a1220;color:var(--text);border:1px solid #30415a;border-radius:11px;padding:12px;min-height:46px}.console{background:#080e18;border:1px solid #26354a;border-radius:12px;padding:13px;font:12px/1.6 ui-monospace,monospace;color:#a9c8d8;white-space:pre-wrap;min-height:84px;max-height:300px;overflow:auto;overflow-wrap:anywhere}.notice{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2419;border-radius:0 10px 10px 0;color:#e8d5b1;font-size:12px;margin-top:12px}.notice.good{border-color:var(--green);background:#14271f;color:#c7f5de}.notice.bad{border-color:var(--red);background:#2b1b22;color:#ffd5dc}.hidden{display:none!important}.app-list{display:grid;gap:7px;margin-top:12px;max-height:350px;overflow:auto}.app-row{padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:12px ui-monospace,monospace;overflow-wrap:anywhere}.foot{text-align:center;color:#6f7d91;font-size:11px;margin-top:28px}.nav{position:fixed;bottom:0;left:0;right:0;background:#0b111deb;backdrop-filter:blur(18px);border-top:1px solid #263248;padding:8px max(16px,calc((100vw - 700px)/2));display:flex;justify-content:space-around;z-index:5}.nav button{background:none;border:0;color:#9aa9bd;font-size:11px;padding:5px}.nav button b{display:block;font-size:19px;margin-bottom:2px}.small-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small-actions .btn{font-size:12px;padding:9px 12px}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h2{font-size:25px}.shell{padding:16px 14px 90px}.wide{grid-column:span 2}}@media(min-width:900px){.hero{padding:32px}.grid{gap:15px}}
-</style></head>
-<body><main class="shell">
-<header class="top"><div class="brand"><div class="logo">X</div><div><h1>X96 SLIM <span style="color:var(--cyan)">/ OVERDRIVE</span></h1><small>Remote device lab</small></div></div><div class="pill" id="connectionPill"><span class="dot"></span>Not connected</div></header>
-<section class="hero"><div class="eyebrow">Device control center</div><h2>Your X96. Under control.</h2><p>Diagnostics, app management and system insights from your iPhone. The dashboard is online; the secure local device bridge still needs to be paired.</p><div class="actions"><button class="btn" onclick="document.querySelector('#connect').scrollIntoView({behavior:'smooth'})">Connect device</button><button class="btn secondary" onclick="runDemoDiagnostics()">Preview diagnostics</button></div></section>
-<section class="section"><div class="sectionhead"><h3>Device overview</h3><span class="muted">Saved device profile</span></div><div class="grid">
-<div class="card"><div class="metriclabel">Android</div><div class="metric">11</div><div class="metriclabel">slimBOXtv ATV 11.20</div></div>
-<div class="card"><div class="metriclabel">Platform</div><div class="metric">SC2</div><div class="metriclabel">Amlogic · ARM64</div></div>
-<div class="card"><div class="metriclabel">Memory</div><div class="metric">4 GB</div><div class="metriclabel">Reported approx.</div></div>
-<div class="card"><div class="metriclabel">Root access</div><div class="metric" style="color:var(--green)">YES</div><div class="metriclabel">Magisk verified</div></div>
-</div></section>
-<section class="section"><div class="sectionhead"><h3>Live system status</h3><span class="tag" id="liveTag">Awaiting bridge</span></div><div class="grid">
-<div class="card"><div class="statusrow"><strong>ADB bridge</strong><span class="dot"></span></div><div class="metric" style="font-size:18px">Offline</div><div class="metriclabel">Not paired to this browser</div></div>
-<div class="card"><div class="statusrow"><strong>CPU / RAM</strong><span class="tag">—</span></div><div class="metric" style="font-size:18px">Waiting</div><div class="metriclabel">Live telemetry unavailable</div></div>
-<div class="card"><div class="statusrow"><strong>Storage</strong><span class="tag">—</span></div><div class="metric" style="font-size:18px">Waiting</div><div class="metriclabel">Live telemetry unavailable</div></div>
-<div class="card"><div class="statusrow"><strong>Thermals</strong><span class="tag">—</span></div><div class="metric" style="font-size:18px">Waiting</div><div class="metriclabel">Live telemetry unavailable</div></div>
-</div></section>
-<section class="section" id="connect"><div class="sectionhead"><h3>Pair your X96</h3><span class="tag">Local network only</span></div><div class="card"><p class="muted">The iPhone website cannot speak ADB directly. We'll install a small, restricted bridge on the TV box, then pair it here. Do not expose the bridge to the public internet.</p><label class="metriclabel" for="bridgeUrl">Bridge address (provided during setup)</label><div class="field"><input id="bridgeUrl" placeholder="http://192.168.1.x:8765" autocomplete="off"><button class="btn" onclick="testBridge()">Test</button></div><div id="pairResult" class="muted" style="margin-top:10px">No connection test run yet.</div><div class="notice">Pairing is not active yet. No commands are sent to your X96 from this page at this stage.</div></div></section>
-<section class="section"><div class="sectionhead"><h3>Technician tools</h3><span class="muted">Unlocks after pairing</span></div><div class="grid">
-<div class="card"><div class="eyebrow">01 / inspect</div><h3>Diagnostics</h3><p class="muted">CPU, memory, storage, temperatures, services and logs.</p><button class="btn secondary" disabled>Run checks</button></div>
-<div class="card"><div class="eyebrow">02 / manage</div><h3>Applications</h3><p class="muted">List, launch, inspect and manage installed apps.</p><button class="btn secondary" disabled>Open apps</button></div>
-<div class="card"><div class="eyebrow">03 / operate</div><h3>Command console</h3><p class="muted">Review exact commands before approving any change.</p><button class="btn secondary" disabled>Open console</button></div>
-<div class="card"><div class="eyebrow">04 / research</div><h3>Firmware lab</h3><p class="muted">Check board compatibility, backups and recovery paths.</p><button class="btn secondary" disabled>Inspect firmware</button></div>
-</div></section>
-<section class="section"><div class="sectionhead"><h3>Activity log</h3><span class="muted">This browser session</span></div><div class="console" id="log">[system] X96 Slim dashboard loaded.
-[profile] Device profile restored from project notes.
-[security] No bridge token stored. No device commands executed.</div></section>
-<div class="foot">X96 Slim · Overdrive · Private local device management</div></main>
-<nav class="nav"><button onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>⌂</b>Home</button><button onclick="document.querySelector('#connect').scrollIntoView({behavior:'smooth'})"><b>⌁</b>Connect</button><button onclick="document.querySelector('#connect').scrollIntoView({behavior:'smooth'})"><b>⚙</b>Setup</button><button onclick="document.querySelector('#log').scrollIntoView({behavior:'smooth'})"><b>≡</b>Logs</button></nav>
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+  <div class="brand"><div class="logo">X</div><div><h1>X96 SLIM <span style="color:var(--cyan)">/ OVERDRIVE</span></h1><small>Private device lab</small></div></div>
+  <div class="pill" id="connectionPill"><span class="dot"></span>Not paired</div>
+</header>
+<section class="hero">
+  <div class="eyebrow">X96 Max Plus Ultra · Overdrive</div>
+  <h2>Make the box feel new again.</h2>
+  <p>One control room for the real upgrade: playback reliability, performance, apps, storage, and a cleaner TV experience. This page starts with safe, live, read-only inspection.</p>
+  <div class="actions"><button class="btn" onclick="scrollToSection('connect')">Pair this device</button><button class="btn secondary" onclick="refreshAll()" id="refreshHero" disabled>Refresh live data</button></div>
+</section>
+<section class="section">
+  <div class="sectionhead"><h3>Device identity</h3><span class="muted" id="profileLabel">Saved profile · pending live check</span></div>
+  <div class="grid">
+    <div class="card"><div class="metriclabel">Android version</div><div class="metric" id="androidValue">11</div><div class="metriclabel" id="firmwareValue">slimBOXtv ATV 11.20</div></div>
+    <div class="card"><div class="metriclabel">Board platform</div><div class="metric" id="platformValue">SC2</div><div class="metriclabel" id="abiValue">ARM64</div></div>
+    <div class="card"><div class="metriclabel">Installed memory</div><div class="metric" id="ramValue">~4 GB</div><div class="metriclabel">Device-reported RAM when paired</div></div>
+    <div class="card"><div class="metriclabel">Root access</div><div class="metric" id="rootValue" style="color:var(--green)">Verified</div><div class="metriclabel">Previously confirmed with Magisk</div></div>
+  </div>
+</section>
+<section class="section">
+  <div class="sectionhead"><h3>Live system health</h3><span class="tag" id="liveTag">Waiting for pairing</span></div>
+  <div class="grid">
+    <div class="card"><div class="statusrow"><strong>Memory in use</strong><span class="dot" id="memoryDot"></span></div><div class="metric" id="memoryLive">—</div><div class="metriclabel" id="memorySub">Live reading unavailable</div></div>
+    <div class="card"><div class="statusrow"><strong>Data storage</strong><span class="dot" id="storageDot"></span></div><div class="metric" id="storageLive">—</div><div class="metriclabel" id="storageSub">Live reading unavailable</div></div>
+    <div class="card"><div class="statusrow"><strong>Temperature</strong><span class="dot" id="thermalDot"></span></div><div class="metric" id="thermalLive">—</div><div class="metriclabel" id="thermalSub">Thermal sensors when exposed</div></div>
+    <div class="card"><div class="statusrow"><strong>Uptime</strong><span class="dot" id="uptimeDot"></span></div><div class="metric" id="uptimeLive">—</div><div class="metriclabel" id="uptimeSub">Time since last boot</div></div>
+  </div>
+</section>
+<section class="section" id="connect">
+  <div class="sectionhead"><h3>Secure local pairing</h3><span class="tag">Same Wi-Fi only</span></div>
+  <div class="card">
+    <div class="metriclabel">Dashboard origin</div><div class="metric" id="originValue" style="font-size:15px">Loading…</div>
+    <div class="muted" id="originHelp" style="margin-top:5px">Open this page using the X96 local bridge address, not the public Render preview.</div>
+    <div class="field"><label class="metriclabel" for="pairToken">Pairing token printed by the bridge on the X96</label><input id="pairToken" type="password" placeholder="Paste the private 64-character token" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="small-actions"><button class="btn" id="pairButton" onclick="connectBridge()">Pair & load device</button><button class="btn secondary" onclick="disconnectBridge()">Forget token</button></div>
+    <div id="pairResult" class="notice">No token is stored. The token is kept in this tab's session only.</div>
+    <div class="notice">Keep port 8765 on your private Wi-Fi. Do not configure router port forwarding or share the pairing token. This bridge currently has no write, flash, reset, or arbitrary-shell endpoint.</div>
+  </div>
+</section>
+<section class="section">
+  <div class="sectionhead"><h3>Diagnostics</h3><span class="muted">Read-only · live after pairing</span></div>
+  <div class="card"><div class="actions"><button class="btn secondary" onclick="loadDiagnostics()" id="diagButton" disabled>Refresh diagnostics</button><button class="btn secondary" onclick="loadApps()" id="appsButton" disabled>List installed apps</button></div>
+    <div id="diagOutput" class="console" style="margin-top:12px">Pair the X96 to retrieve memory, storage, thermal and uptime readings.</div>
+  </div>
+</section>
+<section class="section hidden" id="appsSection">
+  <div class="sectionhead"><h3>Installed third-party apps</h3><span class="tag" id="appCount">0 apps</span></div>
+  <div class="card"><input class="filter" id="appFilter" placeholder="Filter package names…" oninput="filterApps()" autocomplete="off"><div class="app-list" id="appList"></div></div>
+</section>
+<section class="section">
+  <div class="sectionhead"><h3>Upgrade workbench</h3><span class="muted">Roadmap</span></div>
+  <div class="grid">
+    <div class="card"><div class="eyebrow">01 / playback</div><h3>YouTube reliability</h3><p class="muted">Investigate why Shorts work while long-form videos fail, then test compatible playback paths and controls.</p><span class="tag">Next priority</span></div>
+    <div class="card"><div class="eyebrow">02 / interface</div><h3>TV launcher</h3><p class="muted">Tune Projectivy, home-screen layout, remote navigation and startup behavior.</p><span class="tag">In progress</span></div>
+    <div class="card"><div class="eyebrow">03 / media</div><h3>Kodi library</h3><p class="muted">Improve library organization, metadata, playback behavior and remote-friendly controls.</p><span class="tag">Planned</span></div>
+    <div class="card"><div class="eyebrow">04 / firmware</div><h3>Firmware lab</h3><p class="muted">Verify exact board revision, backup and recovery options before considering any firmware change.</p><span class="tag">Research only</span></div>
+  </div>
+</section>
+<section class="section"><div class="sectionhead"><h3>Activity log</h3><span class="muted">This browser tab</span></div>
+<div class="console" id="log">[system] X96 Slim / Overdrive loaded.
+[profile] X96 Max Plus Ultra · Android 11 · slimBOXtv ATV 11.20 · SC2.
+[security] No token stored. No device commands executed.
+[roadmap] First target: fix the actual TV experience, starting with YouTube playback.</div></section>
+<div class="foot">X96 Slim · Overdrive · Private local device management</div>
+</main>
+<nav class="nav">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><b>⌂</b>Home</button><button onclick="scrollToSection('connect')"><b>⌁</b>Pair</button><button onclick="scrollToSection('appsSection')"><b>▦</b>Apps</button><button onclick="scrollToSection('log')"><b>≡</b>Logs</button>
+</nav>
 <script>
-const log=(s)=>{const el=document.querySelector('#log');el.textContent+='\n'+s;};
-function runDemoDiagnostics(){log('[preview] Device profile: Android 11 / slimBOXtv ATV 11.20 / SC2 / ARM64.');log('[preview] Root: Magisk su returned uid=0(root).');log('[preview] Live hardware readings require the local bridge.');document.querySelector('#log').scrollIntoView({behavior:'smooth'});}
-async function testBridge(){const raw=document.querySelector('#bridgeUrl').value.trim(),out=document.querySelector('#pairResult');if(!raw){out.textContent='Enter the bridge address first.';return;}let url;try{url=new URL(raw);if(!['http:','https:'].includes(url.protocol))throw 0;}catch{out.textContent='That address does not look valid.';return;}out.textContent='Testing connection…';try{const res=await fetch(url.origin+'/health',{method:'GET',mode:'cors',cache:'no-store',signal:AbortSignal.timeout(4500)});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();out.textContent='Bridge responded. Pairing/authentication is the next setup step.';document.querySelector('#connectionPill').innerHTML='<span class="dot good"></span>Bridge reachable';document.querySelector('#liveTag').textContent='Bridge reachable';log('[bridge] Health endpoint reachable at '+url.origin+'; no privileged command executed.');}catch(e){out.textContent='Could not reach bridge: '+(e.message||'network error')+'. The bridge may not be installed yet, or browser network access may be blocked.';log('[bridge] Connection test failed: '+(e.message||'network error'));}}
-</script></body></html>
+const $ = id => document.getElementById(id);
+let sessionToken = '';
+let installedApps = [];
+function log(message) {
+  const box = $('log');
+  box.textContent += '\n' + new Date().toLocaleTimeString() + ' ' + message;
+  box.scrollTop = box.scrollHeight;
+}
+function scrollToSection(id) {
+  const el = $(id);
+  if (el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function isLocalBridgeOrigin() {
+  const host = location.hostname;
+  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  const privateIp = ipv4 && (
+    Number(ipv4[1]) === 10 ||
+    (Number(ipv4[1]) === 172 && Number(ipv4[2]) >= 16 && Number(ipv4[2]) <= 31) ||
+    (Number(ipv4[1]) === 192 && Number(ipv4[2]) === 168)
+  );
+  return location.protocol === 'http:' && (privateIp || host === 'localhost' || host.endsWith('.local'));
+}
+function setConnection(connected, message, kind) {
+  $('connectionPill').innerHTML = '<span class="dot ' + (connected ? 'good' : 'bad') + '"></span>' + (connected ? 'Paired' : 'Not paired');
+  $('liveTag').textContent = connected ? 'Live data connected' : 'Waiting for pairing';
+  $('refreshHero').disabled = !connected;
+  $('diagButton').disabled = !connected;
+  $('appsButton').disabled = !connected;
+  $('pairResult').textContent = message;
+  $('pairResult').className = 'notice' + (kind ? ' ' + kind : '');
+}
+async function api(path) {
+  if (!sessionToken) throw new Error('Pairing token is missing.');
+  const response = await fetch(path, {method:'GET',cache:'no-store',headers:{'X-X96-Token':sessionToken}});
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || ('HTTP ' + response.status));
+  return body;
+}
+async function connectBridge() {
+  if (!isLocalBridgeOrigin()) {
+    setConnection(false, 'This is the public preview, not the local controller. On your iPhone, open http://<X96-LAN-IP>:8765 while connected to the same Wi-Fi.', 'bad');
+    log('[pair] Blocked pairing attempt from a non-local or HTTPS origin.');
+    return;
+  }
+  const candidate = $('pairToken').value.trim();
+  if (!candidate) {
+    setConnection(false, 'Paste the pairing token shown in the X96 Termux terminal.', 'bad');
+    return;
+  }
+  $('pairButton').disabled = true;
+  setConnection(false, 'Checking token and reading device identity…');
+  sessionToken = candidate;
+  try {
+    const result = await api('/api/overview');
+    sessionStorage.setItem('x96-slim-token', candidate);
+    const device = result.device || {};
+    $('androidValue').textContent = device['ro.build.version.release'] || 'Unknown';
+    $('firmwareValue').textContent = device['ro.build.display.id'] || 'Firmware ID unavailable';
+    $('platformValue').textContent = device['ro.board.platform'] || 'Unknown';
+    $('abiValue').textContent = device['ro.product.cpu.abi'] || device['ro.hardware'] || 'ABI unavailable';
+    $('profileLabel').textContent = 'Live device values';
+    $('rootValue').textContent = result.rootCommandOk ? 'Available' : 'Check';
+    $('rootValue').style.color = result.rootCommandOk ? 'var(--green)' : 'var(--amber)';
+    setConnection(true, 'Device paired. Live read-only access is working.', 'good');
+    log('[pair] Authenticated with local bridge at ' + location.origin + '.');
+    await refreshAll();
+  } catch (error) {
+    sessionToken = '';
+    sessionStorage.removeItem('x96-slim-token');
+    setConnection(false, error.message, 'bad');
+    log('[pair] Failed: ' + error.message);
+  } finally {
+    $('pairButton').disabled = false;
+  }
+}
+function disconnectBridge() {
+  sessionToken = '';
+  sessionStorage.removeItem('x96-slim-token');
+  $('pairToken').value = '';
+  setConnection(false, 'Token forgotten in this browser tab.');
+  $('memoryLive').textContent = '—';
+  $('storageLive').textContent = '—';
+  $('thermalLive').textContent = '—';
+  $('uptimeLive').textContent = '—';
+  $('diagOutput').textContent = 'Pair the X96 to retrieve live readings.';
+  $('appsSection').classList.add('hidden');
+  log('[pair] Session token cleared from this tab.');
+}
+function prettyBytes(kb) {
+  if (kb == null || !Number.isFinite(Number(kb))) return '—';
+  const gb = Number(kb) / 1024 / 1024;
+  return gb >= 1 ? gb.toFixed(2) + ' GB' : (Number(kb) / 1024).toFixed(0) + ' MB';
+}
+function prettyUptime(seconds) {
+  if (seconds == null || !Number.isFinite(Number(seconds))) return '—';
+  let s = Math.floor(seconds);
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60);
+  return (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
+}
+async function loadDiagnostics() {
+  const result = await api('/api/diagnostics');
+  const d = result.diagnostics || {};
+  const mem = d.memory || {};
+  const total = Number(mem.totalKb), available = Number(mem.availableKb);
+  if (Number.isFinite(total) && total > 0 && Number.isFinite(available)) {
+    const used = total - available;
+    $('memoryLive').textContent = Math.round(used / total * 100) + '%';
+    $('memorySub').textContent = prettyBytes(used) + ' used of ' + prettyBytes(total);
+    $('ramValue').textContent = prettyBytes(total);
+  } else {
+    $('memoryLive').textContent = '—';
+    $('memorySub').textContent = 'Memory data unavailable';
+  }
+  const storage = d.storage || {};
+  if (storage.totalKb && Number.isFinite(Number(storage.totalKb))) {
+    $('storageLive').textContent = storage.usedPercent || '—';
+    $('storageSub').textContent = prettyBytes(storage.availableKb) + ' free of ' + prettyBytes(storage.totalKb);
+  } else {
+    $('storageLive').textContent = '—';
+    $('storageSub').textContent = 'Storage reading unavailable';
+  }
+  const temps = (d.temperatures || []).filter(t => t.celsius != null);
+  if (temps.length) {
+    const max = Math.max.apply(null, temps.map(t => t.celsius));
+    $('thermalLive').textContent = max.toFixed(1) + '°C';
+    $('thermalSub').textContent = temps.length + ' readable sensor(s)';
+  } else {
+    $('thermalLive').textContent = 'N/A';
+    $('thermalSub').textContent = 'Kernel exposes no readable thermal sensor';
+  }
+  $('uptimeLive').textContent = prettyUptime(d.uptimeSeconds);
+  $('uptimeSub').textContent = 'Since last boot';
+  const lines = [
+    'MEMORY',
+    'Total: ' + prettyBytes(mem.totalKb),
+    'Free: ' + prettyBytes(mem.freeKb),
+    'Available: ' + prettyBytes(mem.availableKb),
+    '',
+    'STORAGE (/data)',
+    (storage.usedPercent || 'Unavailable') + ' used · ' + prettyBytes(storage.availableKb) + ' available',
+    'Filesystem: ' + (storage.filesystem || 'unknown'),
+    '',
+    'HARDWARE',
+    'CPU: ' + (d.cpuHardware || 'Not reported by kernel'),
+    'Uptime: ' + prettyUptime(d.uptimeSeconds),
+    '',
+    'THERMAL SENSORS',
+    temps.length ? temps.map(t => t.sensor + ': ' + t.celsius + '°C').join('\n') : 'No readable thermal values'
+  ];
+  $('diagOutput').textContent = lines.join('\n');
+  log('[diagnostics] Live system readings refreshed.');
+}
+async function loadApps() {
+  const result = await api('/api/apps');
+  const apps = result.apps || {};
+  installedApps = apps.packages || [];
+  $('appCount').textContent = installedApps.length + ' apps';
+  $('appsSection').classList.remove('hidden');
+  filterApps();
+  log('[apps] Retrieved ' + installedApps.length + ' third-party package names (read-only).');
+}
+function filterApps() {
+  const filter = $('appFilter').value.trim().toLowerCase();
+  const shown = installedApps.filter(name => name.toLowerCase().includes(filter));
+  const list = $('appList');
+  list.replaceChildren();
+  shown.forEach(name => {
+    const row = document.createElement('div');
+    row.className = 'app-row';
+    row.textContent = name;
+    list.appendChild(row);
+  });
+  if (!shown.length) {
+    const empty = document.createElement('div');
+    empty.className = 'muted';
+    empty.textContent = 'No matching packages.';
+    list.appendChild(empty);
+  }
+}
+async function refreshAll() {
+  if (!sessionToken) return;
+  try {
+    await loadDiagnostics();
+    log('[system] Refresh complete. No device settings were changed.');
+  } catch (error) {
+    log('[diagnostics] ' + error.message);
+    setConnection(false, 'Live refresh failed: ' + error.message, 'bad');
+  }
+}
+$('originValue').textContent = location.origin;
+if (!isLocalBridgeOrigin()) {
+  $('originHelp').textContent = 'You are viewing the hosted preview. For device control, open the local address printed by the bridge on the X96.';
+  $('originHelp').style.color = 'var(--amber)';
+} else {
+  $('originHelp').textContent = 'Local same-origin connection. API requests stay on this X96 bridge.';
+  const stored = sessionStorage.getItem('x96-slim-token');
+  if (stored) {
+    $('pairToken').value = stored;
+    sessionToken = stored;
+    connectBridge();
+  }
+}
+</script>
+</body>
+</html>
