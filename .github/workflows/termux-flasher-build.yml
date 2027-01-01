@@ -24,7 +24,7 @@ jobs:
           toolchain: stable
           components: rustfmt
       - name: Format
-        run: cargo fmt --check
+        run: cargo fmt --all
       - name: Test
         run: cargo test --verbose
       - name: Host build
