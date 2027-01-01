@@ -44,7 +44,7 @@ The local bridge uses fixed, allowlisted read-only commands through Magisk su. T
 2. In Termux run: pkg update -y && pkg install -y nodejs git && git clone https://github.com/slow4me-eng/X96-slim-.git ~/x96-slim
 3. Start the bridge with: cd ~/x96-slim && node bridge/server.js.
 4. Approve the Magisk root prompt if Android displays it.
-5. Copy the pairing token printed in Termux, then open the LAN URL from Safari on the same Wi-Fi.
+5. Copy the pairing token printed in Termux, then open the LAN URL from Safari on the same Wi-Fi. If the token was generated on an earlier run, retrieve it in Termux with: cat ~/.x96-slim-token.
 
 The bridge has not yet been installed or tested on the physical X96. Do not treat the dashboard as connected until it completes authenticated pairing and shows live values.
 
