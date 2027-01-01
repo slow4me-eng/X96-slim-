@@ -30,6 +30,7 @@ A promising alternative is devmfc/debian-on-amlogic. Its README explicitly lists
 
 Important limitations:
 - This is Debian/Ubuntu, not a new Android TV ROM.
+- The upstream README explicitly lists **X96 Max Plus Ultra Wi-Fi as not working** and **all S905X4 boxes as having no sound**. That makes this a poor candidate for replacing Android on the main TV setup unless external Ethernet and a separate audio path are available and verified.
 - The documented standard boot flow uses USB or SD media and the box reset/update button.
 - The documented project says the reset/update button is needed for normal boots, unless a different boot path is used.
 - Video acceleration, DRM/Widevine, Wi-Fi, Bluetooth, HDMI audio, remote-control support and suspend behavior must each be tested; do not assume Android TV feature parity.
@@ -49,4 +50,5 @@ No firmware build or install is authorized by this document. Before producing an
 4. A matching image for the actual board revision, not merely S905X4.
 5. A boot test that does not overwrite internal Android storage, where the upstream project supports it.
 6. A documented rollback procedure that works with the user's available equipment (P30 Pro + iPhone; no PC).
+7. A verified Android-based image-writing method from the P30, including OTG support, media capacity, image checksum and ability to re-read the written card/drive. The user has no PC, so do not assume normal desktop image-writer instructions are available.
 
