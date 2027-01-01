@@ -26,6 +26,8 @@ assert.match(server, /const launchPackages = \{/, 'app launch package map should
 assert.match(server, /youtube: 'com\.google\.android\.youtube\.tv'/, 'YouTube launch must map to a fixed package');
 assert.match(server, /projectivy: 'com\.spocky\.projengmenu'/, 'Projectivy launch must map to a fixed package');
 assert.match(server, /smarttube: 'org\.smarttube\.stable'/, 'SmartTube stable must use current official package id');
+assert.match(server, /dumpsys package org\.smarttube\.stable/, 'playback diagnostics should inspect current SmartTube stable version');
+assert.match(server, /dumpsys package com\.teamsmart\.videomanager\.tv/, 'playback diagnostics should identify legacy SmartTube version for inspection only');
 assert.match(server, /'smarttube-beta': 'org\.smarttube\.beta'/, 'SmartTube beta must use current official package id');
 assert.doesNotMatch(server.slice(server.indexOf('const launchPackages'), server.indexOf('const launchMatch')), /com\.teamsmart\.videomanager\.tv/, 'legacy SmartTube app id must never be launchable');
 assert.match(server, /com\.teamsmart\.videomanager\.tv/, 'legacy SmartTube id should remain visible for verification only');
